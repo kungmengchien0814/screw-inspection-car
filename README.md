@@ -4,7 +4,7 @@
 
 遙控車開過模擬跑道，車上的 Philips 相機往下拍；YOLO 在每張畫面裡找螺絲，粉筆不算，看到一顆就逼一聲並存下這張圖。比賽規則是 6 顆螺絲＋4 支粉筆，全程要剛好 6 聲。
 
-- 網站（瀏覽器裡直接播實拍影片、即時框螺絲和計數）：https://kungmengchien0814.github.io/screw-inspection-car/
+- 網站（瀏覽器裡直接播實拍影片、即時框螺絲和計數）：https://kungmengchien.uk/screw-inspection-car/
 - 比賽用程式：`src/巡檢螺絲車_比賽版.py`
 - 模型：`models/best.pt`（YOLOv8n，2 類：screw、other＝粉筆，6.2 MB）
 
