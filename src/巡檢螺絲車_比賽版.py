@@ -36,7 +36,8 @@ MODEL_NAME = ""          # 空白＝自動找程式旁邊的 .pt（優先 best.p
 SOURCE = 0               # 0、1、2＝USB 相機；寫影片檔名＝用影片排練
 CONFIDENCE = 0.5         # 信心門檻（寫在規劃書，比賽當場不能改）
 IMAGE_SIZE = 320         # YOLO 輸入大小（和訓練時一樣）
-CAM_SIZE = (1280, 720)   # 相機解析度：和訓練影片一樣是 16:9
+CAM_SIZE = (640, 480)    # 相機解析度：640×480 每秒張數最高；模型本來就縮成 320，不影響辨識
+                         # 畫面若變成放大（視野變小）或 FPS 沒變快，改回 (1280, 720)
 AUTOFOCUS_OFF = True     # 關掉自動對焦（車子晃動時不會一直重新對焦）
 EXPOSURE = None          # 手動曝光，例如 -7（約 1/128 秒）；None＝自動
 SPEED_CM_S = 10          # 車速（公分／秒），用來算距起點
@@ -191,26 +192,34 @@ def draw_boxes(img, dets, screw_ids, tracks):
 
 def draw_hud(img, count, fps, elapsed, running, model_name, thumbs):
     h, w = img.shape[:2]
+    k = min(1.6, max(0.5, w / 1280))                    # 依畫面寬度縮放，1280 寬＝1 倍
+    S = lambda v: int(round(v * k))
     over = img.copy()
-    cv2.rectangle(over, (0, 0), (w, 96), DARK, -1)
+    cv2.rectangle(over, (0, 0), (w, S(96)), DARK, -1)
     cv2.addWeighted(over, 0.62, img, 0.38, 0, img)
-    put(img, f"{count}", (18, 78), 2.6, GREEN, 5)
-    put(img, f"/ {TARGET} BEEPS", (18 + 58 * len(str(count)), 74), 0.9, WHITE, 2)
-    put(img, f"FPS {fps:4.1f}", (330, 40), 0.8, GREEN if fps >= 20 else (60, 60, 255))
-    put(img, f"TIME {elapsed:5.1f} s   DIST {elapsed * SPEED_CM_S:5.0f} cm", (330, 78), 0.8)
-    put(img, f"conf {CONFIDENCE}  imgsz {IMAGE_SIZE}  {model_name}", (w - 470, 40), 0.6, GREY, 1, outline=False)
-    put(img, "RUNNING  [space] restart  [q] quit" if running else "READY  press [space] to start",
-        (w - 470, 78), 0.6, GREEN if running else ORANGE, 2, outline=False)
+    put(img, f"{count}", (S(18), S(78)), 2.6 * k, GREEN, max(2, S(5)))
+    put(img, f"/ {TARGET} BEEPS", (S(18 + 58 * len(str(count))), S(74)), 0.9 * k, WHITE, max(1, S(2)))
+    put(img, f"FPS {fps:4.1f}", (S(300), S(40)), 0.8 * k, GREEN if fps >= 20 else (60, 60, 255), max(1, S(2)))
+    put(img, f"TIME {elapsed:5.1f} s   DIST {elapsed * SPEED_CM_S:4.0f} cm", (S(300), S(78)), 0.8 * k,
+        WHITE, max(1, S(2)))
+    # 右邊兩行靠右對齊，才不會和 TIME / DIST 疊在一起
+    for text, y, sc, col, th in ((f"conf {CONFIDENCE}  imgsz {IMAGE_SIZE}  {model_name}", 40, 0.55, GREY, 1),
+                                 ("RUNNING  [space] restart  [q] quit" if running else "READY  press [space]",
+                                  78, 0.6, GREEN if running else ORANGE, 2)):
+        tw = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, sc * k, max(1, S(th)))[0][0]
+        put(img, text, (w - tw - S(16), S(y)), sc * k, col, max(1, S(th)), outline=False)
     if thumbs:                                         # 下方：每一聲存下的小圖
-        tw, th = 150, 84
-        x = 10
-        for k, t in enumerate(thumbs[-8:]):
+        tw, th = S(150), S(84)
+        x = S(10)
+        for i, t in enumerate(thumbs[-8:]):
+            if x + tw > w:
+                break
             small = cv2.resize(t, (tw, th))
-            y = h - th - 10
+            y = h - th - S(10)
             img[y:y + th, x:x + tw] = small
             cv2.rectangle(img, (x, y), (x + tw, y + th), GREEN, 2)
-            put(img, f"#{len(thumbs) - len(thumbs[-8:]) + k + 1}", (x + 6, y + 24), 0.6, GREEN)
-            x += tw + 8
+            put(img, f"#{len(thumbs) - len(thumbs[-8:]) + i + 1}", (x + S(6), y + S(24)), 0.6 * k, GREEN, max(1, S(2)))
+            x += tw + S(8)
     return img
 
 
@@ -242,7 +251,8 @@ def main():
     running = is_video                       # 影片一開始就計時；相機要按空白鍵
     t_start = 0.0 if is_video else None
     frame_idx, fps, t_prev = 0, 0.0, time.perf_counter()
-    times = []                               # 每張整條流程的秒數（量平均 FPS）
+    times = []                               # 每張電腦處理的秒數（不含等相機）
+    loop_times = []                          # 每張整條流程的秒數（含等相機給下一張）
     thumbs = []
     cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     try:
@@ -282,6 +292,8 @@ def main():
             t1 = time.perf_counter()
             if frame_idx >= 10:                      # 前 10 張暖機不計
                 times.append(t1 - t0)
+            if frame_idx >= 10:
+                loop_times.append(t1 - t_prev)
             inst = 1 / max(t1 - t_prev, 1e-6)
             t_prev = t1
             fps = inst if fps == 0 else 0.9 * fps + 0.1 * inst
@@ -306,14 +318,17 @@ def main():
         cap.release()
         cv2.destroyAllWindows()
 
-    avg_fps = len(times) / sum(times) if times else 0.0
+    proc_fps = len(times) / sum(times) if times else 0.0
+    avg_fps = len(loop_times) / sum(loop_times) if loop_times else proc_fps
     print("\n── 結果 ──")
     print(f"逼聲 {counter.count} 聲（比賽要剛好 {TARGET} 聲）{'✓' if counter.count == TARGET else '✗'}")
-    print(f"平均速度（整條流程，前 10 張不計）：{avg_fps:.1f} FPS（基本規格 ≥ 20）")
+    print(f"平均速度（整條流程含相機，前 10 張不計）：{avg_fps:.1f} FPS（基本規格 ≥ 20）")
+    print(f"　其中電腦處理一張的速度：{proc_fps:.1f} FPS（比上面快很多＝卡在相機給畫面的速度）")
     print(f"存圖與紀錄：{run_dir}")
     with open(run_dir / "總結.txt", "w", encoding="utf-8") as f:
         f.write(f"模型 {model_file.name}\n信心門檻 {CONFIDENCE}\n影像大小 {IMAGE_SIZE}\n來源 {SOURCE}\n"
-                f"逼聲 {counter.count}\n平均 FPS {avg_fps:.1f}\n處理張數 {frame_idx}\n")
+                f"逼聲 {counter.count}\n平均 FPS（整條流程含相機）{avg_fps:.1f}\n電腦處理速度 {proc_fps:.1f} FPS\n"
+                f"畫面大小 {w}×{h}\n處理張數 {frame_idx}\n")
     return counter.count, avg_fps, run_dir
 
 
