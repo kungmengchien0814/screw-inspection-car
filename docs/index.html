@@ -61,6 +61,7 @@ button{font:700 16px/1 var(--f-text);padding:12px 16px;border:3px solid var(--si
 button.ghost{background:transparent;color:var(--sign)}
 button:disabled{opacity:.45;cursor:default}
 .status{font-size:14px;color:#BFC2C0;min-height:1.6em}
+.note{font-size:13px;color:#BFC2C0;margin:0}
 .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
 @media (max-width:620px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .strip figure{margin:0;background:#1E2022;border:2px solid #4A4F53;aspect-ratio:4/3;position:relative;overflow:hidden}
@@ -133,7 +134,7 @@ footer p{margin:4px 0;max-width:60em}
         <div class="screen" id="screen">
           <video id="video" src="demo.mp4" muted playsinline preload="metadata"></video>
           <canvas id="overlay"></canvas>
-          <div class="msg" id="msg">按「播放實拍影片」：網頁會在你的瀏覽器裡直接跑模型，<br>一邊播一邊框螺絲、計數。</div>
+          <div class="msg" id="msg">選一支實拍影片播放：網頁會在你的瀏覽器裡直接跑模型，<br>一邊播一邊框螺絲、計數。</div>
         </div>
         <div class="strip" id="strip" aria-label="每一聲存下的畫面"></div>
       </div>
@@ -149,10 +150,12 @@ footer p{margin:4px 0;max-width:60em}
           <div><b>0.5</b><span>信心門檻</span></div>
         </div>
         <div class="controls">
-          <button id="btnVideo" disabled>播放實拍影片</button>
+          <button id="btnVideo" class="play" data-src="demo.mp4" data-name="標準版" disabled>播放標準版</button>
+          <button id="btnTilt" class="play" data-src="demo_tilted.mp4" data-name="歪斜版" disabled>播放歪斜版</button>
           <button id="btnCam" class="ghost" disabled>用我的鏡頭試試</button>
         </div>
         <div class="status" id="status">正在載入模型…</div>
+        <p class="note">標準版：鏡頭正朝下，78 秒。歪斜版：鏡頭斜拍、模型沒看過，96 秒。兩支都是 6 顆螺絲、4 支粉筆。</p>
       </div>
     </div>
   </div>
@@ -204,6 +207,7 @@ footer p{margin:4px 0;max-width:60em}
         <tr><td>召回率</td><td>≥ 80%</td><td class="num pass">100%</td><td>52 顆螺絲全部框到</td></tr>
         <tr><td>粉筆被當成螺絲</td><td>—</td><td class="num pass">0 次</td><td>同樣 70 張畫面，老師的 screw.pt 有 20 次</td></tr>
         <tr><td>沒看過的那段影片</td><td>螺絲逼聲、粉筆不逼</td><td class="num pass">2 / 2，粉筆 0</td><td>測試用模型照比賽流程跑影片的最後一段</td></tr>
+        <tr><td>另一支歪斜拍的影片</td><td>剛好 6 聲</td><td class="num pass">6 聲，粉筆 0</td><td>鏡頭斜拍、從沒拿來訓練；比賽版程式門檻 0.5，6 聲都框在不同的螺絲上</td></tr>
         <tr><td>整支影片排練</td><td>剛好 6 聲</td><td class="num pass">6 聲</td><td>最終模型＋比賽版程式；最終模型看過這支影片，這一項驗證的是程式流程</td></tr>
         <tr><td>速度</td><td>≥ 20 FPS</td><td class="num pass">35.2 FPS</td><td>整條流程含 1080p 解碼，前 10 張暖機不計；在 2 核雲端電腦量，筆電要再量一次</td></tr>
         <tr><td>可靠度</td><td>連續 10 分鐘不當機</td><td class="num">待測</td><td>賽前在筆電上連續跑</td></tr>
@@ -255,6 +259,8 @@ footer p{margin:4px 0;max-width:60em}
   const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
   const pre = document.createElement("canvas"); pre.width = pre.height = SIZE;
   const pctx = pre.getContext("2d", { willReadFrequently: true });
+  const plays = [...document.querySelectorAll("button.play")];
+  let current = null;
   let session = null, mode = null, running = false, busy = false, counter = null, t0 = 0, fps = 0, lastT = 0, audio = null, stream = null;
 
   // ── strip of beep pictures ──
@@ -273,7 +279,7 @@ footer p{margin:4px 0;max-width:60em}
       ort.env.wasm.numThreads = 1;
       session = await ort.InferenceSession.create("model.onnx", { executionProviders: ["wasm"] });
       $("status").textContent = "模型已載入。";
-      $("btnVideo").disabled = false; $("btnCam").disabled = false;
+      plays.forEach(b => b.disabled = false); $("btnCam").disabled = false;
     } catch (e) {
       $("status").textContent = "模型載入失敗：請用 GitHub Pages 的網址開啟（直接雙擊檔案打不開）。";
     }
@@ -401,23 +407,26 @@ footer p{margin:4px 0;max-width:60em}
   function finish() {
     running = false;
     const n = counter ? counter.count : 0;
-    $("status").textContent = `影片播完：逼了 ${n} 聲${n === TARGET ? "，剛好 6 聲。" : "（比賽要剛好 6 聲）。"}`;
-    $("btnVideo").textContent = "再播一次";
+    $("status").textContent = `${current ? current.dataset.name : ""}影片播完：逼了 ${n} 聲${n === TARGET ? "，剛好 6 聲。" : "（比賽要剛好 6 聲）。"}`;
+    if (current) current.textContent = `再播一次${current.dataset.name}`;
   }
   function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 
-  $("btnVideo").onclick = async () => {
-    stopCam(); reset(); mode = "video"; $("msg").hidden = true;
-    video.srcObject = null; if (!video.src.endsWith("demo.mp4")) video.src = "demo.mp4";
+  plays.forEach(btn => btn.onclick = async () => {
+    running = false; stopCam(); reset(); mode = "video"; $("msg").hidden = true;
+    plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
+    current = btn; video.srcObject = null;
+    if (!video.src.endsWith("/" + btn.dataset.src)) video.src = btn.dataset.src;
     video.currentTime = 0; beep();
-    await video.play(); running = true; $("status").textContent = "播放中：黃框是螺絲，灰色虛線框是粉筆（不計數）。";
-    $("btnVideo").textContent = "重新播放"; requestAnimationFrame(step);
-  };
+    await video.play(); running = true; $("status").textContent = `播放中（${btn.dataset.name}）：黃框是螺絲，灰色虛線框是粉筆（不計數）。`;
+    btn.textContent = `重新播放${btn.dataset.name}`; requestAnimationFrame(step);
+  });
   $("btnCam").onclick = async () => {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     } catch (e) { $("status").textContent = "沒有拿到鏡頭權限：請在瀏覽器允許使用相機後再按一次。"; return; }
     video.pause(); video.removeAttribute("src"); video.srcObject = stream; reset(); mode = "camera"; $("msg").hidden = true;
+    current = null; plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     await video.play(); running = true; beep();
     $("status").textContent = "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。";
     requestAnimationFrame(step);
