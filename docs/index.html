@@ -284,7 +284,7 @@ footer p{margin:4px 0;max-width:60em}
     <p class="intro">照老師最後一週講的八步驟規劃。前四步把影像整理乾淨，後四步判斷、定位、驗收。</p>
     <ol class="steps">
       <li><span class="no">1</span><h3>取像</h3><p>車上的 Logitech Brio 105 USB 相機架在車側支架上，離地約 30 cm 往下拍。iPad 接相機用 1280×720；筆電用 640×480，電腦接 USB 相機時這個解析度送畫面最快。</p></li>
-      <li><span class="no">2</span><h3>校正</h3><p>把畫面都換算成 1280 寬，螺絲長邊在訓練影片裡約 128 像素、現場彩排約 145 像素。大小相近，模型不用重新訓練。</p></li>
+      <li><span class="no">2</span><h3>校正</h3><p>把畫面都換算成 1280 寬，螺絲長邊在訓練影片裡約 128 像素、比賽現場約 145 像素。大小相近，模型不用重新訓練。</p></li>
       <li><span class="no">3</span><h3>前處理</h3><p>YOLO 自己把畫面縮成 320；不另外濾波，避免把螺紋糊掉。</p></li>
       <li><span class="no">4</span><h3>找候選</h3><p>交給模型直接找。磨石子紋理、地磚接縫用背景相減會被挑出來，模型不會。</p></li>
       <li><span class="no ai">5</span><h3>判斷</h3><p>模型分兩類：screw 和 other（粉筆）。只有 screw、而且信心 ≥ 0.5 才算。</p></li>
@@ -326,22 +326,22 @@ footer p{margin:4px 0;max-width:60em}
         <tr><td>沒看過的那段影片</td><td>螺絲逼聲、粉筆不逼</td><td class="num pass">2 / 2，粉筆 0</td><td>測試用模型照比賽流程跑影片的最後一段</td></tr>
         <tr><td>另一支歪斜拍的影片</td><td>剛好 6 聲</td><td class="num pass">6 聲，粉筆 0</td><td>鏡頭斜拍、從沒拿來訓練；比賽版程式門檻 0.5，6 聲都框在不同的螺絲上</td></tr>
         <tr><td>整支影片排練</td><td>剛好 6 聲</td><td class="num pass">6 聲</td><td>最終模型＋比賽版程式；最終模型看過這支影片，這一項驗證的是程式流程</td></tr>
-        <tr><td>現場彩排</td><td>剛好 6 聲、粉筆不逼</td><td class="num pass">6 聲，粉筆 0</td><td>12/15 在比賽地面，iPad 接車上的 Brio 105（離地約 30 cm），6 顆螺絲和 4 支粉筆交錯；6 聲都是螺絲，信心 0.80～0.86</td></tr>
+        <tr><td>正式比賽（12/15）</td><td>剛好 6 聲、粉筆不逼</td><td class="num pass">6 聲，粉筆 0</td><td>比賽地面，iPad 接車上的 Brio 105（離地約 30 cm），6 顆螺絲和 4 支粉筆交錯；6 聲都是螺絲，信心 0.80～0.86</td></tr>
         <tr><td>速度</td><td>≥ 20 FPS</td><td class="num pass">36.8 FPS</td><td>筆電接 USB 相機實測，電腦處理一張的速度（640×480，前 10 張暖機不計）</td></tr>
         <tr><td>速度（含等相機）</td><td>≥ 20 FPS</td><td class="num">17.5 FPS</td><td>筆電半夜在室內暗處測：光線不夠時相機會自動拉長曝光、少送畫面；亮處約 21 FPS。比賽主要用 iPad 網頁版（下一列）</td></tr>
-        <tr><td>速度（iPad 網頁版）</td><td>≥ 20 FPS</td><td class="num pass">20.2～22.6 FPS</td><td>網頁版是整條流程，含等鏡頭。12/15 下午 iPad 開鏡頭一趟 22.6；現場彩排同時錄螢幕，平均 20.2（錄影本身會吃效能）</td></tr>
-        <tr><td>可靠度</td><td>連續 10 分鐘不當機</td><td class="num">待測</td><td>賽前在平板或筆電上開鏡頭連續跑 10 分鐘</td></tr>
+        <tr><td>速度（iPad 網頁版）</td><td>≥ 20 FPS</td><td class="num pass">20.2～22.6 FPS</td><td>網頁版是整條流程，含等鏡頭。12/15 下午 iPad 開鏡頭一趟 22.6；正式比賽同時錄螢幕，平均 20.2（錄影本身會吃效能）</td></tr>
+        <tr><td>可靠度</td><td>連續 10 分鐘不當機</td><td class="num">待測</td><td>在平板或筆電上開鏡頭連續跑 10 分鐘</td></tr>
       </tbody>
     </table>
     </div>
   </section>
 
   <section class="block" id="onsite">
-    <div class="sec-head"><span class="sign">D</span><h2>現場彩排：比賽地面、比賽車</h2></div>
-    <p class="intro">12/15 照比賽方式跑一趟：iPad 接車上的 Brio 105，6 顆螺絲和 4 支黃色粉筆交錯放。剛好逼 6 聲、6 聲都是螺絲，4 支粉筆只出現灰色虛線框，一聲都沒逼。</p>
+    <div class="sec-head"><span class="sign">D</span><h2>正式比賽：<span style="white-space:nowrap">6&nbsp;聲全對</span></h2></div>
+    <p class="intro">12/15 正式比賽：iPad 接車上的 Brio 105，6 顆螺絲和 4 支黃色粉筆交錯放。剛好逼 6 聲、6 聲都是螺絲，4 支粉筆只出現灰色虛線框，一聲都沒逼。</p>
     <div class="two stretch">
       <figure>
-        <video controls muted playsinline preload="metadata" poster="img/onsite_poster.jpg" src="onsite_1215.mp4" aria-label="現場彩排的 iPad 螢幕錄影，2 倍速"></video>
+        <video controls muted playsinline preload="metadata" poster="img/onsite_poster.jpg" src="onsite_1215.mp4" aria-label="正式比賽的 iPad 螢幕錄影，2 倍速"></video>
         <figcaption>iPad 螢幕錄影，2 倍速。黃框是螺絲、灰色虛線框是粉筆，右邊大數字是逼聲次數；可以打開聲音聽逼聲。</figcaption>
       </figure>
       <ul class="facts tall">
@@ -358,7 +358,7 @@ footer p{margin:4px 0;max-width:60em}
         <figcaption>比賽車：Brio&nbsp;105 架在車側支架上，離地約 30&nbsp;cm 往下拍。</figcaption>
       </figure>
       <figure class="sheet">
-        <button type="button" class="zoom" data-single="1"><img src="img/onsite_sheet.jpg" alt="現場彩排的總表圖：6 聲的整張存圖排在一起，每張都框在螺絲上" loading="lazy"></button>
+        <button type="button" class="zoom" data-single="1"><img src="img/onsite_sheet.jpg" alt="正式比賽的總表圖：6 聲的整張存圖排在一起，每張都框在螺絲上" loading="lazy"></button>
         <figcaption>網頁跑完自動做的總表圖：6 聲的整張存圖排在一起，每張有框、信心和時間列。</figcaption>
       </figure>
     </div>
