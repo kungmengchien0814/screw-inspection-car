@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>巡檢螺絲車</title>
 <meta name="description" content="工業影像檢測與分析期末專題：遙控車在模擬跑道上用 YOLO 即時找螺絲，看到一顆逼一聲。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="巡檢螺絲車">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#2E3133">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -54,7 +61,7 @@ h1{font:900 clamp(44px,8vw,88px)/.95 var(--f-text);letter-spacing:.02em;margin:0
 .panel{display:flex;flex-direction:column;gap:14px;min-width:0}
 .panel .foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .count{background:var(--ink);border:4px solid var(--sign);color:var(--sign);padding:12px 16px 10px}
-.count .big{font:900 88px/0.9 var(--f-num);font-variant-numeric:tabular-nums}
+.count .big{font:900 80px/0.9 var(--f-num);font-variant-numeric:tabular-nums}
 .count .of{font:800 26px/1 var(--f-num);color:#E8D27A}
 .count .what{font:500 14px/1.4 var(--f-text);color:#D8D9D4;margin-top:6px}
 .readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -124,6 +131,12 @@ td.num{font:800 18px/1.4 var(--f-num);font-variant-numeric:tabular-nums;white-sp
 .team span{font-size:14px;color:var(--muted)}
 .team small{font:600 13px/1 var(--f-num);color:var(--muted)}
 
+/* fullscreen button on the video */
+.fs-btn{position:absolute;top:10px;right:10px;z-index:3;display:inline-flex;align-items:center;gap:6px;background:rgba(36,39,42,.82);color:var(--paint);border:2px solid rgba(244,243,238,.35);font:700 14px/1 var(--f-text);padding:8px 11px;cursor:pointer}
+.fs-btn:hover{border-color:var(--sign);color:var(--sign)}
+.fs-btn:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.fs-btn svg{width:16px;height:16px;flex:none}
+.fs-btn[hidden]{display:none}
 /* QR */
 .qr{display:flex;gap:14px;align-items:center;background:var(--paint);color:var(--ink);padding:12px}
 @media (max-width:1024px){.qr{max-width:340px}}
@@ -193,6 +206,7 @@ footer p{margin:4px 0;max-width:60em}
           <video id="video" src="demo.mp4" muted playsinline preload="metadata"></video>
           <canvas id="overlay"></canvas>
           <div class="msg" id="msg"><span><b>選一支實拍影片播放</b>網頁會在你的瀏覽器裡直接跑模型，一邊播一邊框螺絲、計數。</span></div>
+          <button type="button" class="fs-btn" id="btnFS" hidden aria-label="全螢幕"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span>全螢幕</span></button>
         </div>
         <div class="strip" id="strip" aria-label="每一聲存下的畫面"></div>
       </div>
@@ -588,6 +602,20 @@ footer p{margin:4px 0;max-width:60em}
     t.onclick = () => pick(t);
     t.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + 1) % 2]; pick(n); n.focus(); } };
   });
+
+  // ── 全螢幕（iPad Safari、電腦瀏覽器都可以；不支援的瀏覽器不顯示按鈕）──
+  const fsBtn = $("btnFS"), root = document.documentElement;
+  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fsBtn.hidden = false;
+  fsBtn.onclick = async () => {
+    try {
+      if (fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch (e) { $("status").textContent = "這個瀏覽器不能全螢幕：請用 Safari 的「隱藏工具列」，或把網頁加入主畫面。"; }
+  };
+  const syncFS = () => { const on = !!fsOn(); fsBtn.querySelector("span").textContent = on ? "離開全螢幕" : "全螢幕"; fsBtn.setAttribute("aria-label", on ? "離開全螢幕" : "全螢幕"); };
+  document.addEventListener("fullscreenchange", syncFS);
+  document.addEventListener("webkitfullscreenchange", syncFS);
 
   // ── QR code ──
   $("btnQR").onclick = () => { const q = $("qrDlg"); if (typeof q.showModal === "function") q.showModal(); };
