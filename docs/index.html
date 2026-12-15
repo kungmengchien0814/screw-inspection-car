@@ -53,6 +53,10 @@ h1{font:900 clamp(44px,8vw,88px)/.95 var(--f-text);letter-spacing:.02em;margin:0
 .screen .msg b{display:block;font-size:18px;color:var(--paint);margin-bottom:2px}
 @media (max-width:620px){.screen .msg{font-size:14px;padding:12px}.screen .msg b{font-size:16px}}
 .screen .msg[hidden]{display:none}
+.screen .msg .save{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.screen .msg .save a{font:700 15px/1 var(--f-text);padding:11px 14px;border:3px solid var(--sign);color:var(--sign);background:var(--asphalt);text-decoration:none;white-space:nowrap}
+.screen .msg .save a:first-child{background:var(--sign);color:var(--ink)}
+.screen .msg .save small{flex-basis:100%;font-size:13px;color:#BFC2C0}
 .screen.flash{box-shadow:0 0 0 4px var(--alert)}
 
 /* airfield signs */
@@ -313,7 +317,8 @@ footer p{margin:4px 0;max-width:60em}
         <tr><td>整支影片排練</td><td>剛好 6 聲</td><td class="num pass">6 聲</td><td>最終模型＋比賽版程式；最終模型看過這支影片，這一項驗證的是程式流程</td></tr>
         <tr><td>速度</td><td>≥ 20 FPS</td><td class="num pass">36.8 FPS</td><td>筆電接車上相機實測，電腦處理一張的速度（640×480，前 10 張暖機不計）</td></tr>
         <tr><td>速度（含等相機）</td><td>≥ 20 FPS</td><td class="num">17.5 FPS</td><td>半夜在室內暗處測：光線不夠時相機會自動拉長曝光、少送畫面；亮處約 21 FPS，比賽現場開燈再量</td></tr>
-        <tr><td>可靠度</td><td>連續 10 分鐘不當機</td><td class="num">待測</td><td>賽前在筆電上連續跑</td></tr>
+        <tr><td>速度（iPad 網頁版）</td><td>≥ 20 FPS</td><td class="num pass">約 22.6 FPS</td><td>12/15 用 iPad Safari 開鏡頭跑一趟（剛好 6 聲），網頁顯示的每秒處理張數；網頁版是整條流程，含等鏡頭</td></tr>
+        <tr><td>可靠度</td><td>連續 10 分鐘不當機</td><td class="num">待測</td><td>賽前在平板或筆電上開鏡頭連續跑 10 分鐘</td></tr>
       </tbody>
     </table>
     </div>
@@ -361,7 +366,7 @@ footer p{margin:4px 0;max-width:60em}
 
 <footer>
   <div class="wrap">
-    <p>網頁上的偵測在你的瀏覽器裡執行（onnxruntime-web），影片和鏡頭畫面不會上傳，速度看你的電腦或手機。網頁版和筆電上的 Python 比賽版用同一個模型、同一套計數規則；Python 版另外把每一聲的圖和 CSV 存進資料夾。</p>
+    <p>網頁上的偵測在你的瀏覽器裡執行（onnxruntime-web），影片和鏡頭畫面不會上傳，速度看你的電腦或手機。網頁版和筆電上的 Python 比賽版用同一個模型、同一套計數規則；Python 版把每一聲的圖和 CSV 自動存進資料夾；網頁版跑完按「下載總表圖」「下載 CSV」存下這一趟。</p>
   </div>
 </footer>
 
@@ -396,6 +401,7 @@ footer p{margin:4px 0;max-width:60em}
   const plays = [...document.querySelectorAll("button.play")];
   let current = null;
   let session = null, mode = null, running = false, paused = false, loop = 0, busy = false, counter = null, t0 = 0, fps = 0, lastT = 0, audio = null, stream = null;
+  let warm = 0, avgN = 0, avgMs = 0, runId = 0, runUrls = [], wake = null, camId = "";
 
   // ── strip of beep pictures ──
   function resetStrip() {
@@ -475,14 +481,36 @@ footer p{margin:4px 0;max-width:60em}
     }
   }
 
-  function beep() {
+  function unlockAudio() {                               // 在按鈕當下就把聲音打開（iPad 要這樣才逼得出來）
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPad 靜音模式也照樣逼
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.frequency.value = 1800; o.connect(g); g.connect(audio.destination);
-      g.gain.setValueAtTime(0.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18);
-      o.start(); o.stop(audio.currentTime + 0.2);
+      if (audio.state !== "running") audio.resume();
     } catch (e) {}
+  }
+  function beep() {                                     // 1800 Hz、約 0.25 秒，比之前大聲，教室裡聽得到
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== "running") audio.resume();
+      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 1800; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.01);
+      g.gain.setValueAtTime(0.9, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.start(t); o.stop(t + 0.27);
+    } catch (e) {}
+  }
+  async function keepAwake(on) {                        // 跑的時候螢幕不會自己變暗、鎖定（連續 10 分鐘也一樣）
+    try {
+      if (on && !wake && "wakeLock" in navigator && document.visibilityState === "visible") {
+        wake = await navigator.wakeLock.request("screen");
+        wake.addEventListener("release", () => { wake = null; });
+      } else if (!on && wake) { const w = wake; wake = null; await w.release(); }
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && mode) keepAwake(true); });
+  function okToReset() {                                // 上一趟的存圖還在時，先問一下，避免誤按把證據清掉
+    const n = shots.filter(Boolean).length;
+    return !n || window.confirm(`上一趟有 ${n} 張逼聲存圖，重新開始會清掉。\n要留的話先按「取消」，再按畫面中間的「下載總表圖」。\n\n確定要重新開始嗎？`);
   }
   const shots = [];                                      // 這一趟每一聲的紀錄（和 Python 程式的逼聲紀錄.csv 同樣欄位）
   const pad = (v, k = 2) => String(v).padStart(k, "0");
@@ -551,13 +579,15 @@ footer p{margin:4px 0;max-width:60em}
       const res = await session.run({ [session.inputNames[0]]: tensor });
       const dets = postprocess(res[session.outputNames[0]], r, dx, dy, w, h);
       const now = mode === "video" ? video.currentTime : performance.now() / 1000;
-      if (!counter) { counter = new Counter(w, h); t0 = now; }
+      if (!counter) { counter = new Counter(w, h); t0 = now; } else if (counter.w !== w || counter.h !== h) { counter.w = w; counter.h = h; }
       for (const b of counter.update(now, dets.filter(d => d.cls === 0 && d.conf >= CONF))) {
         beep(); snapshot(src, w, h, b, counter.count, now - t0);
         $("screen").classList.add("flash"); setTimeout(() => $("screen").classList.remove("flash"), 250);
       }
       draw(dets, w, h);
-      const end = performance.now(), inst = 1000 / Math.max(1, end - (lastT || start)); lastT = end;
+      const end = performance.now(), dt = end - (lastT || start), inst = 1000 / Math.max(1, dt);
+      if (lastT && dt < 500 && ++warm > 10) { avgN++; avgMs += dt; }     // 平均速度：前 10 張暖機不算，暫停的空檔不算
+      lastT = end;
       fps = fps ? 0.85 * fps + 0.15 * inst : inst;
       $("count").textContent = counter.count; $("fps").textContent = fps.toFixed(1);
       $("tsec").textContent = (now - t0).toFixed(1); $("dist").textContent = Math.round((now - t0) * SPEED);
@@ -565,24 +595,67 @@ footer p{margin:4px 0;max-width:60em}
     }
     requestAnimationFrame(() => step(my));
   }
-  function reset() { counter = null; fps = 0; lastT = 0; shots.length = 0; resetStrip(); $("count").textContent = "0"; }
+  function reset() {
+    counter = null; fps = 0; lastT = 0; warm = avgN = avgMs = 0; runId++; shots.length = 0;
+    runUrls.forEach(u => URL.revokeObjectURL(u)); runUrls = []; resetStrip(); $("count").textContent = "0";
+  }
+  const avgFps = () => avgN >= 10 ? 1000 * avgN / avgMs : 0;
+  async function addSaveLinks(box, title) {             // 這一趟的總表圖（每一聲的整張存圖排在一起）＋CSV，和程式的逼聲紀錄同欄位
+    const my = runId, list = shots.filter(Boolean);
+    if (!list.length) return;
+    const imgs = await Promise.all(list.slice(0, 12).map(s => new Promise(res => {
+      const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = s.src;
+    })));
+    if (my !== runId) return;
+    const d = new Date(), stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const tag = `${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const cols = 3, cw = 640, ch = Math.round(cw * list[0].h / list[0].w), gap = 16, head = 118, rows = Math.ceil(imgs.length / cols);
+    const c = document.createElement("canvas"); c.width = cols * cw + (cols + 1) * gap; c.height = head + rows * (ch + gap) + 40;
+    const g = c.getContext("2d"), a = avgFps();
+    g.fillStyle = "#2E3133"; g.fillRect(0, 0, c.width, c.height);
+    g.textBaseline = "alphabetic"; g.fillStyle = "#F6C700"; g.font = `900 38px Overpass, "Noto Sans TC", sans-serif`;
+    g.fillText(`巡檢螺絲車　第 2 組｜${title}：逼了 ${list.length} 聲`, gap, 54);
+    g.fillStyle = "#F4F3EE"; g.font = `600 22px Overpass, "Noto Sans TC", sans-serif`;
+    g.fillText(`${stamp}　信心門檻 ${CONF}　模型 best・${SIZE}　畫面 ${list[0].w}×${list[0].h}${a ? `　平均每秒處理 ${a.toFixed(1)} 張` : ""}`, gap, 94);
+    imgs.forEach((im, i) => {
+      const x = gap + (i % cols) * (cw + gap), y = head + Math.floor(i / cols) * (ch + gap);
+      g.fillStyle = "#1E2022"; g.fillRect(x, y, cw, ch);
+      if (im) { const k = Math.min(cw / im.width, ch / im.height), iw = im.width * k, ih = im.height * k; g.drawImage(im, x + (cw - iw) / 2, y + (ch - ih) / 2, iw, ih); }
+    });
+    g.fillStyle = "#BFC2C0"; g.font = `500 18px Overpass, "Noto Sans TC", sans-serif`;
+    g.fillText(list.length > 12 ? `只排前 12 張；全部 ${list.length} 聲都在 CSV 裡。` : "每張圖上：黃框、#聲數 screw 信心，底部是日期時間、出發後秒數、距起點、當下每秒處理張數。", gap, c.height - 14);
+    const rowsCsv = [["聲數", "時間", "出發後秒數", "距起點cm", "信心", "x1", "y1", "x2", "y2", "圖檔", "每秒處理張數", "來源"]]
+      .concat(list.map(s => [s.n, s.hms, s.t.toFixed(2), Math.round(s.t * SPEED), s.conf.toFixed(2), ...s.box, s.name, s.fps ? s.fps.toFixed(1) : "", s.source]));
+    const csv = "\ufeff" + rowsCsv.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\r\n");
+    const jpg = await new Promise(res => c.toBlob(res, "image/jpeg", 0.88));
+    if (my !== runId || !jpg) return;
+    const u1 = URL.createObjectURL(jpg), u2 = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    runUrls.push(u1, u2);
+    const wrap = document.createElement("div"); wrap.className = "save";
+    const l1 = document.createElement("a"); l1.href = u1; l1.download = `巡檢螺絲車_總表_${tag}.jpg`; l1.textContent = "下載總表圖";
+    const l2 = document.createElement("a"); l2.href = u2; l2.download = `逼聲紀錄_${tag}.csv`; l2.textContent = "下載 CSV";
+    const tip = document.createElement("small"); tip.textContent = "總表圖把每一聲的整張存圖排在一起；單張可以點下方小圖再下載。";
+    wrap.append(l1, l2, tip); box.append(wrap);
+  }
   function showResult(title) {
-    const n = counter ? counter.count : 0, ok = n === TARGET;
+    const n = counter ? counter.count : 0, ok = n === TARGET, a = avgFps();
     const box = document.createElement("span"), b = document.createElement("b");
     b.textContent = `${title}：逼了 ${n} 聲`;
-    box.append(b, ok ? "剛好 6 聲，下方是每一聲存下的畫面。" : `比賽要剛好 ${TARGET} 聲，下方是每一聲存下的畫面。`);
+    box.append(b, (ok ? "剛好 6 聲。" : `比賽要剛好 ${TARGET} 聲。`) + (a ? `平均每秒處理 ${a.toFixed(1)} 張。` : "")
+      + (n ? "下方是每一聲存下的畫面，點開看當下資訊。" : ""));
     $("msg").replaceChildren(box); $("msg").hidden = false;
-    $("status").textContent = `${title}：逼了 ${n} 聲${ok ? "，剛好 6 聲。" : `（比賽要剛好 ${TARGET} 聲）。`}`;
+    $("status").textContent = `${title}：逼了 ${n} 聲${ok ? "，剛好 6 聲" : `（比賽要剛好 ${TARGET} 聲）`}${a ? `，平均每秒處理 ${a.toFixed(1)} 張` : ""}。`;
+    if (n) addSaveLinks(box, title);
   }
   function finish() {
-    running = false; setPauseUI(false, true);
+    running = false; setPauseUI(false, true); keepAwake(false);
     showResult(`${current ? current.dataset.name : ""}影片播完`);
     if (current) current.textContent = `再播一次${current.dataset.name}`;
   }
   function endRun() {                                   // 「結束」：停止計數、關掉鏡頭、顯示這一趟的結果
     if (!mode) return;
     const wasCam = mode === "camera";
-    running = false; ++loop; video.pause(); setPauseUI(false, true);
+    running = false; ++loop; video.pause(); setPauseUI(false, true); keepAwake(false);
     if (wasCam) { stopCam(); video.srcObject = null; $("camSel").hidden = true; }
     showResult(wasCam ? "鏡頭這一趟" : `${current ? current.dataset.name : ""}影片結束`);
     if (current) current.textContent = `再播一次${current.dataset.name}`;
@@ -591,6 +664,8 @@ footer p{margin:4px 0;max-width:60em}
   function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 
   plays.forEach(btn => btn.onclick = async () => {
+    if (!okToReset()) return;
+    unlockAudio(); keepAwake(true);
     running = false; stopCam(); reset(); mode = "video"; $("msg").hidden = true;
     plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     current = btn; video.srcObject = null;
@@ -608,6 +683,7 @@ footer p{margin:4px 0;max-width:60em}
     running = false; video.pause(); video.removeAttribute("src"); video.srcObject = stream; reset(); mode = "camera"; $("msg").hidden = true;
     current = null; plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     await video.play(); running = true; beep();
+    camId = stream.getVideoTracks()[0].getSettings().deviceId || "";
     $("status").textContent = "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。";
     setPauseUI(false, false); startLoop();
     try {                                                   // 有兩個以上的鏡頭時，讓人選（例如筆電接 USB 相機）
@@ -618,8 +694,11 @@ footer p{margin:4px 0;max-width:60em}
       sel.hidden = cams.length < 2;
     } catch (e) {}
   }
-  $("btnCam").onclick = () => startCam();
-  $("camSel").onchange = e => startCam(e.target.value);
+  $("btnCam").onclick = () => { if (!okToReset()) return; unlockAudio(); keepAwake(true); startCam(); };
+  $("camSel").onchange = e => {
+    if (!okToReset()) { if (camId) e.target.value = camId; return; }
+    unlockAudio(); keepAwake(true); startCam(e.target.value);
+  };
 
   // ── 放大預覽 ──
   const viewer = $("viewer"); let vItems = [], vIdx = 0;
@@ -722,7 +801,7 @@ footer p{margin:4px 0;max-width:60em}
       running = false; video.pause(); setPauseUI(true, false);
       $("status").textContent = "已暫停：按「繼續」接著跑，計數保留。";
     } else {
-      setPauseUI(false, false);
+      unlockAudio(); keepAwake(true); setPauseUI(false, false);
       try { await video.play(); } catch (e) {}
       running = true; lastT = 0; $("status").textContent = runningText(); startLoop();
     }
