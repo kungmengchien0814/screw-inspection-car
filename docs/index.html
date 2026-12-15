@@ -68,8 +68,9 @@ h1{font:900 clamp(44px,8vw,88px)/.95 var(--f-text);letter-spacing:.02em;margin:0
 .readout div{background:var(--asphalt-2);padding:8px 10px}
 .readout b{display:block;font:800 24px/1.1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--paint)}
 .readout span{font-size:13px;color:#BFC2C0}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.controls button{width:100%;padding:13px 8px;text-align:center}
+.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.controls button{width:100%;padding:13px 4px;text-align:center;grid-column:span 2}
+.controls button.play{grid-column:span 3}
 #btnPause[aria-pressed="true"]{background:var(--sign);color:var(--ink);border-color:var(--sign)}
 button{font:700 16px/1 var(--f-text);padding:12px 16px;border:3px solid var(--sign);background:var(--sign);color:var(--ink);cursor:pointer}
 button.ghost{background:transparent;color:var(--sign)}
@@ -224,8 +225,9 @@ footer p{margin:4px 0;max-width:60em}
         <div class="controls">
           <button id="btnVideo" class="play" data-src="demo.mp4" data-name="標準版" disabled>播放標準版</button>
           <button id="btnTilt" class="play" data-src="demo_tilted.mp4" data-name="歪斜版" disabled>播放歪斜版</button>
-          <button id="btnCam" class="ghost" disabled>用我的鏡頭試試</button>
+          <button id="btnCam" class="ghost" disabled>開鏡頭</button>
           <button id="btnPause" class="ghost" disabled aria-pressed="false">暫停</button>
+          <button id="btnStop" class="ghost" disabled>結束</button>
         </div>
         <select id="camSel" hidden aria-label="選擇要用的鏡頭"></select>
         <div class="foot">
@@ -514,11 +516,27 @@ footer p{margin:4px 0;max-width:60em}
     requestAnimationFrame(() => step(my));
   }
   function reset() { counter = null; fps = 0; lastT = 0; resetStrip(); $("count").textContent = "0"; }
+  function showResult(title) {
+    const n = counter ? counter.count : 0, ok = n === TARGET;
+    const box = document.createElement("span"), b = document.createElement("b");
+    b.textContent = `${title}：逼了 ${n} 聲`;
+    box.append(b, ok ? "剛好 6 聲，下方是每一聲存下的畫面。" : `比賽要剛好 ${TARGET} 聲，下方是每一聲存下的畫面。`);
+    $("msg").replaceChildren(box); $("msg").hidden = false;
+    $("status").textContent = `${title}：逼了 ${n} 聲${ok ? "，剛好 6 聲。" : `（比賽要剛好 ${TARGET} 聲）。`}`;
+  }
   function finish() {
     running = false; setPauseUI(false, true);
-    const n = counter ? counter.count : 0;
-    $("status").textContent = `${current ? current.dataset.name : ""}影片播完：逼了 ${n} 聲${n === TARGET ? "，剛好 6 聲。" : "（比賽要剛好 6 聲）。"}`;
+    showResult(`${current ? current.dataset.name : ""}影片播完`);
     if (current) current.textContent = `再播一次${current.dataset.name}`;
+  }
+  function endRun() {                                   // 「結束」：停止計數、關掉鏡頭、顯示這一趟的結果
+    if (!mode) return;
+    const wasCam = mode === "camera";
+    running = false; ++loop; video.pause(); setPauseUI(false, true);
+    if (wasCam) { stopCam(); video.srcObject = null; $("camSel").hidden = true; }
+    showResult(wasCam ? "鏡頭這一趟" : `${current ? current.dataset.name : ""}影片結束`);
+    if (current) current.textContent = `再播一次${current.dataset.name}`;
+    mode = null;
   }
   function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
 
@@ -608,7 +626,7 @@ footer p{margin:4px 0;max-width:60em}
   // ── 暫停／繼續（影片和鏡頭模式都可以；計數保留）──
   const pauseBtn = $("btnPause");
   function setPauseUI(on, disabled) {
-    paused = on; pauseBtn.disabled = disabled; pauseBtn.textContent = on ? "繼續" : "暫停";
+    paused = on; pauseBtn.disabled = disabled; $("btnStop").disabled = disabled; pauseBtn.textContent = on ? "繼續" : "暫停";
     pauseBtn.setAttribute("aria-pressed", on ? "true" : "false");
   }
   function runningText() {
@@ -627,10 +645,12 @@ footer p{margin:4px 0;max-width:60em}
     }
   }
   pauseBtn.onclick = togglePause;
-  document.addEventListener("keydown", e => {
-    if (e.code !== "Space" || e.target.closest("button, select, input, textarea, a") || document.querySelector("dialog[open]")) return;
-    if (mode && !pauseBtn.disabled) { e.preventDefault(); togglePause(); }
-  });
+  $("btnStop").onclick = endRun;
+  // 空白鍵＝暫停／繼續；剛按過的控制按鈕還有焦點時也一樣（不會變成重新播放）
+  const spaceTarget = e => e.code === "Space" && !document.querySelector("dialog[open]") && !e.target.closest("select, input, textarea, a")
+    && (!e.target.closest("button") || e.target.closest(".controls button")) && mode && !pauseBtn.disabled;
+  document.addEventListener("keydown", e => { if (spaceTarget(e)) { e.preventDefault(); if (!e.repeat) togglePause(); } });
+  document.addEventListener("keyup", e => { if (e.code === "Space" && e.target.closest(".controls button") && mode) e.preventDefault(); });
 
   // ── 全螢幕（iPad Safari、電腦瀏覽器都可以；不支援的瀏覽器不顯示按鈕）──
   const fsBtn = $("btnFS"), root = document.documentElement;
