@@ -674,17 +674,19 @@ footer p{margin:4px 0;max-width:60em}
     await video.play(); running = true; $("status").textContent = `播放中（${btn.dataset.name}）：黃框是螺絲，灰色虛線框是粉筆（不計數）。`;
     btn.textContent = `重新播放${btn.dataset.name}`; setPauseUI(false, false); startLoop();
   });
+  // iPad／iPhone 用 1280×720（已實測 22.6 張/秒）；電腦接 USB 相機用 640×480，和 Python 版一樣（相機給高解析度時會掉到每秒 10～15 張）
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && /Macintosh/.test(navigator.userAgent));
+  const camSize = isIOS ? { width: { ideal: 1280 }, height: { ideal: 720 } } : { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
   async function startCam(deviceId) {
     stopCam();
-    const v = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-                       : { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } };
+    const v = deviceId ? { deviceId: { exact: deviceId }, ...camSize } : { facingMode: "environment", ...camSize };
     try { stream = await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
     catch (e) { $("status").textContent = "沒有拿到鏡頭權限：請在瀏覽器允許使用相機後再按一次。"; return; }
     running = false; video.pause(); video.removeAttribute("src"); video.srcObject = stream; reset(); mode = "camera"; $("msg").hidden = true;
     current = null; plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     await video.play(); running = true; beep();
     camId = stream.getVideoTracks()[0].getSettings().deviceId || "";
-    $("status").textContent = "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。";
+    $("status").textContent = runningText();
     setPauseUI(false, false); startLoop();
     try {                                                   // 有兩個以上的鏡頭時，讓人選（例如筆電接 USB 相機）
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
@@ -792,7 +794,7 @@ footer p{margin:4px 0;max-width:60em}
     pauseBtn.setAttribute("aria-pressed", on ? "true" : "false");
   }
   function runningText() {
-    return mode === "camera" ? "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。"
+    return mode === "camera" ? `鏡頭模式${video.videoWidth ? `（${video.videoWidth}×${video.videoHeight}）` : ""}：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。`
                              : `播放中（${current ? current.dataset.name : ""}）：黃框是螺絲，灰色虛線框是粉筆（不計數）。`;
   }
   async function togglePause() {
