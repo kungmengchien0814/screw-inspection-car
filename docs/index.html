@@ -70,7 +70,7 @@ h1{font:900 clamp(44px,8vw,88px)/.95 var(--f-text);letter-spacing:.02em;margin:0
 .readout span{font-size:13px;color:#BFC2C0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .controls button{width:100%;padding:13px 8px;text-align:center}
-.controls #btnCam{grid-column:1/-1}
+#btnPause[aria-pressed="true"]{background:var(--sign);color:var(--ink);border-color:var(--sign)}
 button{font:700 16px/1 var(--f-text);padding:12px 16px;border:3px solid var(--sign);background:var(--sign);color:var(--ink);cursor:pointer}
 button.ghost{background:transparent;color:var(--sign)}
 button:disabled{opacity:.45;cursor:default}
@@ -225,6 +225,7 @@ footer p{margin:4px 0;max-width:60em}
           <button id="btnVideo" class="play" data-src="demo.mp4" data-name="標準版" disabled>播放標準版</button>
           <button id="btnTilt" class="play" data-src="demo_tilted.mp4" data-name="歪斜版" disabled>播放歪斜版</button>
           <button id="btnCam" class="ghost" disabled>用我的鏡頭試試</button>
+          <button id="btnPause" class="ghost" disabled aria-pressed="false">暫停</button>
         </div>
         <select id="camSel" hidden aria-label="選擇要用的鏡頭"></select>
         <div class="foot">
@@ -369,7 +370,7 @@ footer p{margin:4px 0;max-width:60em}
   const pctx = pre.getContext("2d", { willReadFrequently: true });
   const plays = [...document.querySelectorAll("button.play")];
   let current = null;
-  let session = null, mode = null, running = false, busy = false, counter = null, t0 = 0, fps = 0, lastT = 0, audio = null, stream = null;
+  let session = null, mode = null, running = false, paused = false, loop = 0, busy = false, counter = null, t0 = 0, fps = 0, lastT = 0, audio = null, stream = null;
 
   // ── strip of beep pictures ──
   function resetStrip() {
@@ -486,8 +487,9 @@ footer p{margin:4px 0;max-width:60em}
     }
   }
 
-  async function step() {
-    if (!running) return;
+  function startLoop() { const my = ++loop; requestAnimationFrame(() => step(my)); }
+  async function step(my) {
+    if (!running || my !== loop) return;
     const src = video, w = video.videoWidth, h = video.videoHeight;
     if (mode === "video" && video.ended) { finish(); return; }
     if (!busy && w > 0) {
@@ -509,11 +511,11 @@ footer p{margin:4px 0;max-width:60em}
       $("tsec").textContent = (now - t0).toFixed(1); $("dist").textContent = Math.round((now - t0) * SPEED);
       busy = false;
     }
-    requestAnimationFrame(step);
+    requestAnimationFrame(() => step(my));
   }
   function reset() { counter = null; fps = 0; lastT = 0; resetStrip(); $("count").textContent = "0"; }
   function finish() {
-    running = false;
+    running = false; setPauseUI(false, true);
     const n = counter ? counter.count : 0;
     $("status").textContent = `${current ? current.dataset.name : ""}影片播完：逼了 ${n} 聲${n === TARGET ? "，剛好 6 聲。" : "（比賽要剛好 6 聲）。"}`;
     if (current) current.textContent = `再播一次${current.dataset.name}`;
@@ -527,7 +529,7 @@ footer p{margin:4px 0;max-width:60em}
     if (!video.src.endsWith("/" + btn.dataset.src)) video.src = btn.dataset.src;
     video.currentTime = 0; beep();
     await video.play(); running = true; $("status").textContent = `播放中（${btn.dataset.name}）：黃框是螺絲，灰色虛線框是粉筆（不計數）。`;
-    btn.textContent = `重新播放${btn.dataset.name}`; requestAnimationFrame(step);
+    btn.textContent = `重新播放${btn.dataset.name}`; setPauseUI(false, false); startLoop();
   });
   async function startCam(deviceId) {
     stopCam();
@@ -539,7 +541,7 @@ footer p{margin:4px 0;max-width:60em}
     current = null; plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     await video.play(); running = true; beep();
     $("status").textContent = "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。";
-    requestAnimationFrame(step);
+    setPauseUI(false, false); startLoop();
     try {                                                   // 有兩個以上的鏡頭時，讓人選（例如筆電接 USB 相機）
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
       const sel = $("camSel"), now = stream.getVideoTracks()[0].getSettings().deviceId;
@@ -601,6 +603,33 @@ footer p{margin:4px 0;max-width:60em}
   tabs.forEach((t, i) => {
     t.onclick = () => pick(t);
     t.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + 1) % 2]; pick(n); n.focus(); } };
+  });
+
+  // ── 暫停／繼續（影片和鏡頭模式都可以；計數保留）──
+  const pauseBtn = $("btnPause");
+  function setPauseUI(on, disabled) {
+    paused = on; pauseBtn.disabled = disabled; pauseBtn.textContent = on ? "繼續" : "暫停";
+    pauseBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  function runningText() {
+    return mode === "camera" ? "鏡頭模式：把螺絲放在地上、鏡頭往下拍，看到一顆會逼一聲。"
+                             : `播放中（${current ? current.dataset.name : ""}）：黃框是螺絲，灰色虛線框是粉筆（不計數）。`;
+  }
+  async function togglePause() {
+    if (!mode || pauseBtn.disabled) return;
+    if (!paused) {
+      running = false; video.pause(); setPauseUI(true, false);
+      $("status").textContent = "已暫停：按「繼續」接著跑，計數保留。";
+    } else {
+      setPauseUI(false, false);
+      try { await video.play(); } catch (e) {}
+      running = true; lastT = 0; $("status").textContent = runningText(); startLoop();
+    }
+  }
+  pauseBtn.onclick = togglePause;
+  document.addEventListener("keydown", e => {
+    if (e.code !== "Space" || e.target.closest("button, select, input, textarea, a") || document.querySelector("dialog[open]")) return;
+    if (mode && !pauseBtn.disabled) { e.preventDefault(); togglePause(); }
   });
 
   // ── 全螢幕（iPad Safari、電腦瀏覽器都可以；不支援的瀏覽器不顯示按鈕）──
