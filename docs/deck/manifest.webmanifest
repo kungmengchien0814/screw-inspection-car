@@ -1,0 +1,23 @@
+{
+ "name": "巡檢螺絲車｜期末專題互動簡報",
+ "short_name": "螺絲車簡報",
+ "description": "工業影像檢測與分析期末專題：YOLO 即時找螺絲，看到一顆逼一聲。14 頁互動簡報，3D 比賽車與計數示意。",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1A1C1E",
+ "theme_color": "#1A1C1E",
+ "icons": [
+  {
+   "src": "icon-192.png?v=882613dc2b",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png?v=f3d4e6a94e",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

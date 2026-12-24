@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>巡檢螺絲車｜期末專題互動簡報</title>
+<meta name="description" content="工業影像檢測與分析期末專題：YOLO 即時找螺絲，看到一顆逼一聲。14 頁互動簡報，3D 比賽車與計數示意。">
+<meta name="theme-color" content="#1A1C1E">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg?v=442742f48d" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png?v=fb395ef2b7">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="螺絲車簡報">
+<meta property="og:type" content="website">
+<meta property="og:title" content="巡檢螺絲車｜期末專題互動簡報">
+<meta property="og:description" content="工業影像檢測與分析期末專題：YOLO 即時找螺絲，看到一顆逼一聲。14 頁互動簡報，3D 比賽車與計數示意。">
+<meta property="og:url" content="https://kungmengchien.uk/screw-inspection-car/deck/">
+<meta property="og:image" content="https://kungmengchien.uk/screw-inspection-car/deck/og.jpg?v=1166301640">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/NotoSansTC-sub.woff2?v=44bb28164e" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/NotoSansTC-sub.woff2?v=44bb28164e) format("woff2")}
+@font-face{font-family:"Roboto Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/RobotoMono-sub.woff2?v=fac626f007) format("woff2")}
+:root{
+  --bg:#f4f3ef; --ink:#24272A; --muted:#5d6873; --line:#d8d3c8; --blue:#24272A; --blue2:#C9CBC8; --cold:#2f7dc0;
+  --accent:#F6C700; --acc2:#FFF3BF; --deep:#7A5C00; --navy:#24272A; --green:#2f7d4a; --red:#C4231B; --panel:rgba(255,255,255,.9);
+  --mono:"Roboto Mono",Consolas,monospace;
+  --ez:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1A1C1E;overflow:hidden;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;background:radial-gradient(ellipse at 70% 40%,#fbfaf6 0%,var(--bg) 72%);overflow:hidden;transform-origin:center center;user-select:none}
+.box{position:absolute;background:var(--panel);border:1.5px solid #d6d0c4;border-radius:12px;overflow:hidden;
+  transition:left .8s var(--ez),top .8s var(--ez),width .8s var(--ez),height .8s var(--ez),opacity .45s,border-color .45s,background .45s;
+  box-shadow:0 6px 22px rgba(36,39,42,.06)}
+#hdr{left:40px;top:24px;width:860px;height:112px;padding:16px 28px 0 30px;border-left:6px solid var(--accent)}
+#kick{font-size:15px;letter-spacing:.12em;color:var(--deep);font-weight:500;white-space:nowrap;font-family:var(--mono)}
+#ttl{margin-top:6px;font-size:36px;font-weight:900;line-height:1.2;white-space:nowrap}
+#pgb{position:absolute;right:18px;top:14px;font-family:var(--mono);font-size:13px;color:#7d8790;border:1px solid #d6d0c4;border-radius:4px;padding:2px 8px;background:#fff}
+#content{left:40px;top:152px;width:860px;height:668px;padding:26px 34px}
+#model{left:920px;top:24px;width:640px;height:600px;background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#f3f1ec 82%)}
+#mview{position:absolute;inset:0}
+#gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#lbl{position:absolute;inset:0;pointer-events:none}
+#lbl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mtag{position:absolute;left:16px;bottom:10px;font-size:15px;color:#7d8790;pointer-events:none;letter-spacing:.04em;z-index:3}
+#mtag b{color:var(--deep);font-weight:700}
+#param{left:920px;top:640px;width:640px;height:180px;padding:14px 20px}
+#stage.caps #content{height:600px}
+#stage.caps #model{height:532px}
+#stage.caps #param{top:572px}
+#say{position:absolute;left:40px;right:40px;top:768px;height:56px;display:flex;align-items:center;gap:14px;z-index:6;pointer-events:none}
+#say .no{font-family:var(--mono);font-size:14px;color:#24272A;background:var(--accent);border-radius:20px;padding:5px 12px;white-space:nowrap}
+#say .tx{flex:1;font-size:21px;line-height:1.4;color:#24272A;background:rgba(255,255,255,.94);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:9px 16px;box-shadow:0 4px 14px rgba(36,39,42,.06);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+#dots{display:flex;gap:6px;flex-wrap:nowrap}
+#dots b{width:10px;height:10px;border-radius:50%;background:#d3cdc1}
+#dots b.on{background:var(--accent)}
+#dots b.done{background:#E9CF62}
+#stage.L-wide #hdr{width:540px}
+#stage.L-wide #ttl{font-size:30px;margin-top:10px}
+#stage.L-wide #content{width:540px}
+#stage.L-wide #model{left:600px;width:960px}
+#stage.L-wide #param{left:600px;width:960px}
+#stage.L-flat #hdr{width:1520px}
+#stage.L-flat #content{width:1520px}
+#stage.L-flat #model{left:1640px;opacity:0}
+#stage.L-flat #param{left:1640px;opacity:0}
+#stage.L-cover #hdr{opacity:0;top:-140px}
+#stage.L-cover #content{top:40px;height:712px;width:800px;background:transparent;border-color:transparent;box-shadow:none;padding:70px 30px 0 44px}
+#stage.L-cover #model{left:760px;top:30px;width:820px;height:730px;background:transparent;border-color:transparent;border-width:0;box-shadow:none}
+#stage.L-cover #param{top:930px;opacity:0}
+#stage.L-cover #gl{-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 60%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 60%,rgba(0,0,0,0) 100%)}
+.ci{height:100%;display:flex;flex-direction:column;gap:16px;font-size:25px;line-height:1.55;animation:fin .45s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+[data-s]{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s,background .35s,border-color .35s,filter .35s}
+[data-s].vis{opacity:1;transform:none}
+.pt{border-left:4px solid var(--blue2);padding:4px 0 4px 16px;transition:border-color .35s,background .35s}
+.pt b{display:block;font-size:28px;font-weight:700;color:var(--blue);line-height:1.35}
+.pt span{display:block;font-size:23px;color:#3b4853;line-height:1.55}
+.pt.on{border-left-color:var(--accent);background:linear-gradient(90deg,var(--acc2),rgba(253,233,218,0))}
+.pt.on b{color:var(--deep)}
+.row{display:flex;gap:22px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
+.grow{flex:1;min-height:0}
+.pm{font-style:normal;font-family:var(--mono);font-weight:700;font-size:1.02em;color:var(--deep);background:var(--acc2);border-radius:5px;padding:0 6px;margin:0 1px;white-space:nowrap}
+.tb{width:100%;border-collapse:collapse;font-size:22px;background:#fff;border-radius:10px;overflow:hidden}
+.tb th,.tb td{padding:9px 14px;border-bottom:1px solid #e3ded4;text-align:left;transition:background .35s,color .35s,opacity .35s;line-height:1.45;vertical-align:middle}
+.tb th{font-size:18px;color:#fff;font-weight:700;background:var(--navy);line-height:1.35}
+.tb td.n{font-family:var(--mono)}
+.tb tr.on td{background:#ffe9d6}
+.tb tr.on td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.tb td.on{background:#FFF6CF;color:#6B5000;font-weight:700}
+.sy{display:block;font-size:29px;line-height:1.05;font-weight:700}
+.sy small{display:block;font-size:17px;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.25}
+.sy.o{color:var(--ink)}
+.sy.t{color:#b07a1a}
+.sy.x{color:#a0a8b0}
+.sy.d{color:#b9bfc5}
+.cv-k{font-size:17px;letter-spacing:.16em;color:var(--deep);font-weight:500}
+.cv h1{font-size:62px;font-weight:900;line-height:1.2;margin-top:22px}
+.cv h1 em{font-style:normal;color:var(--deep)}
+.cv .s{font-size:26px;color:#46535e;margin-top:22px;line-height:1.6}
+.cv .a{font-size:22px;color:#3b4853;margin-top:26px;line-height:1.7}
+#param{display:flex;flex-direction:column;gap:8px}
+#ro{display:flex;gap:10px}
+#ro:empty{display:none}
+#ro .r{flex:1;min-width:0;border-right:1px solid #e6e1d7;padding-right:8px}
+#ro .r:last-child{border-right:0}
+#ro .l{font-size:14.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ro .v{font-family:var(--mono);font-size:23px;font-weight:500;color:#24272A;line-height:1.2;white-space:nowrap}
+#ro .v small{font-size:13px;color:var(--muted);margin-left:3px;font-weight:400}
+#ro .r.hi .v{color:var(--deep);font-weight:700}
+#pc{font-size:19px;line-height:1.55;color:#33414c;flex:1;min-height:0}
+#pc b{color:var(--blue)}
+#pc .ci{font-size:inherit;line-height:inherit;gap:6px;animation:none}
+#pc .lg{display:flex;flex-wrap:wrap;gap:4px 18px}
+#pc .lg span{display:flex;align-items:center;gap:8px}
+#pc .lg i{display:inline-block;width:24px;height:10px;border-radius:3px}
+#mbtn{position:absolute;right:12px;bottom:10px;z-index:3;display:flex;gap:6px}
+#mbtn button{font:inherit;font-size:14px;border:1px solid #c9c2b5;background:rgba(255,255,255,.94);color:#22303b;border-radius:6px;padding:5px 11px;cursor:pointer}
+#mbtn button:hover{border-color:var(--accent)}
+#mbtn button.on{background:var(--accent);border-color:var(--accent);color:#24272A}
+#ctrl{display:none}
+.tag{position:absolute;background:rgba(255,255,255,.96);border:1px solid #9aa6b0;border-radius:3px;padding:3px 8px;font-size:16px;line-height:1.35;color:#24272A;white-space:nowrap;transition:opacity .35s;box-shadow:0 2px 8px rgba(36,39,42,.08)}
+.tag small{display:block;font-size:13.5px;color:#5b6772}
+.tag.hot{border-color:var(--accent);color:#6B5000}
+.tag.cold{border-color:var(--cold);color:#1d5b93}
+#route{position:absolute;left:0;right:0;top:834px;height:66px;z-index:4;pointer-events:none}
+#route .ln{position:absolute;left:80px;right:160px;top:30px;height:2px;background:#cfc9bd}
+#stage.tools-on #route .ln{right:250px}
+#route .prog{position:absolute;left:80px;top:30px;height:2px;background:var(--accent);transition:width .6s}
+#route .st{position:absolute;top:14px;transform:translateX(-50%);text-align:center;padding:6px 22px 30px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#route .st b{display:block;width:21px;height:21px;line-height:17px;border-radius:50%;background:#fff;border:2px solid #a9a295;margin:0 auto;font-size:11.5px;font-weight:700;font-family:var(--mono);color:#6b7480}
+#route .st span{position:absolute;left:50%;top:31px;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#7d8790}
+#route .st.past b{background:#E9CF62;border-color:#E9CF62;color:#4F3C00}
+#route .st.cur b{background:var(--accent);border-color:var(--accent);color:#24272A;box-shadow:0 0 0 5px rgba(246,199,0,.18)}
+#route .st.cur span{color:var(--deep);font-weight:700;font-size:14px}
+#route .st.wait span{visibility:hidden}
+#route .st b{transition:transform .15s,border-color .15s,box-shadow .15s}
+#route .st:hover b{transform:scale(1.18);border-color:var(--accent)}
+#route .st:hover span{color:var(--deep)}
+#route .st.open b{border-color:var(--accent);box-shadow:0 0 0 5px rgba(246,199,0,.25)}
+#jump{position:absolute;z-index:38;min-width:260px;max-width:400px;background:#fff;border:1.5px solid var(--accent);border-radius:12px;box-shadow:0 12px 34px rgba(36,39,42,.22);padding:10px 10px 8px;display:flex;flex-direction:column;gap:2px;animation:fin .2s ease both}
+#jump .jh{font-size:13px;letter-spacing:.06em;color:var(--deep);font-weight:700;padding:2px 8px 7px;border-bottom:1px solid #eee7dc;margin-bottom:3px;white-space:nowrap}
+#jump button{display:flex;align-items:baseline;gap:10px;text-align:left;border:0;background:none;border-radius:8px;padding:7px 10px;font:inherit;font-size:16px;color:#26333e;cursor:pointer;white-space:nowrap}
+#jump button i{font-style:normal;font-family:var(--mono);font-size:13.5px;color:#7d8790;min-width:22px}
+#jump button:hover{background:#f6efe6}
+#jump button.cur{background:#FFF6CF;box-shadow:inset 3px 0 0 var(--accent);color:var(--deep);font-weight:700}
+#jump button.cur i{color:var(--deep)}
+#jump:after{content:"";position:absolute;bottom:-8px;left:var(--ax,50%);width:13px;height:13px;background:#fff;border-right:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:translateX(-50%) rotate(45deg)}
+#tools{position:absolute;right:20px;top:848px;z-index:7;display:flex;gap:6px}
+#tools button{border:1px solid #c9c2b5;background:rgba(255,255,255,.92);border-radius:6px;width:32px;height:28px;cursor:pointer;font-size:15px;color:#33414c}
+#tools button:hover{border-color:var(--accent)}
+#tools button.tx{width:auto;padding:0 10px;font-family:inherit;font-size:14px;font-weight:500}
+#tools .pv{display:none}
+#tools.show .pv{display:block}
+#pgb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#fade{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none;z-index:20;transition:opacity .22s}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:40;background:var(--bg);font-size:22px;color:#7a2f12;text-align:center;line-height:1.8}
+#stage.notr .box,#stage.notr [data-s]{transition:none!important}
+#stage.notr .ci{animation:none!important}
+#chap{position:absolute;inset:0;z-index:30;display:none;pointer-events:none}
+#chap .bg{position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .45s}
+#chap .ck{position:absolute;left:0;right:0;top:322px;text-align:center;font-family:var(--mono);font-size:26px;letter-spacing:.35em;color:var(--deep);opacity:0;transition:opacity .35s}
+#chap .cl{position:absolute;left:640px;width:320px;top:560px;height:4px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#chap .cn{position:absolute;left:800px;top:450px;font-size:112px;font-weight:900;letter-spacing:.04em;color:var(--ink);white-space:nowrap;opacity:0;transform:translate(-50%,-50%) scale(1.06);transition:transform .45s ease-out,opacity .45s}
+#chap.in .bg{opacity:1}
+#chap.in .ck{opacity:1}
+#chap.in .cl{transform:scaleX(1)}
+#chap.in .cn{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#chap.fly .bg{opacity:0;transition:opacity .6s}
+#chap.fly .ck,#chap.fly .cl{opacity:0}
+#chap.fly .cn{transition:transform .75s cubic-bezier(.65,0,.25,1),color .75s}
+.fa{fill:none;stroke:#7d8790;stroke-width:2}
+#stage.srcon [data-src]{cursor:pointer}
+#stage.srcon .tb tr[data-src].vis:hover td{background:#fff6ee}
+.endrow{display:flex;align-items:center;gap:30px;margin-top:22px}
+.endrow .qr{flex:none;width:196px;height:196px;padding:10px;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(20,28,36,.10)}
+.endrow .qr svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+.endrow .qrcap{margin-top:12px;font-size:19px;line-height:1.6;color:var(--muted)}
+.endrow .qrcap b{color:var(--ink);font-weight:700}
+.tb tr[data-src].sel td{background:#ffe2c9!important}
+#qa{position:absolute;inset:0;z-index:35;background:rgba(20,22,24,.55);display:none;align-items:center;justify-content:center}
+#qa.open{display:flex}
+#qa .qw{width:1480px;height:810px;background:var(--bg);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:fin .3s ease both}
+#qa .qh{display:flex;align-items:center;gap:16px;padding:16px 26px;background:var(--navy);color:#fff}
+#qa .qh b{font-size:24px;white-space:nowrap}
+#qa .qh span{font-size:15px;color:#c9d2da;flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#qa .qh button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:5px 14px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+#qa .qh button:hover{border-color:#F6C700}
+#qa .qb{flex:1;display:grid;grid-template-columns:560px 1fr;min-height:0}
+#qa .ql{position:relative;overflow:auto;padding:10px 12px 14px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+#qa .ql h5{font-size:13.5px;letter-spacing:.1em;color:var(--deep);margin:9px 0 3px 8px}
+#qa .ql button{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:8px;padding:5px 10px;font:inherit;font-size:16.5px;color:#26333e;cursor:pointer;line-height:1.35}
+#qa .ql button i{font-style:normal;font-family:var(--mono);font-size:13.5px;color:#7d8790;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+#qa .ql button:hover{background:#ece8df}
+#qa .ql button.sel{background:#FFF6CF;box-shadow:inset 4px 0 0 var(--accent)}
+#qa .ql button.rel i{color:#24272A;background:var(--accent);font-weight:700}
+#qa .qd{padding:26px 40px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#qa .qd .qn{font-family:var(--mono);font-size:15px;color:var(--deep);letter-spacing:.08em}
+#qa .qd h3{font-size:31px;line-height:1.35;color:var(--ink)}
+#qa .qd p{font-size:23px;line-height:1.75;color:#26333e}
+#qa .qd .qs{font-size:16px;color:var(--muted);line-height:1.6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#qa .qd .qs button{font:inherit;font-size:15px;border:1px solid #c9c2b5;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;color:#33414c}
+#qa .qd .qs button:hover{border-color:var(--accent)}
+.tg{display:inline-block;font-style:normal;font-size:13px;font-weight:700;border-radius:20px;padding:1px 9px;white-space:nowrap;line-height:1.6}
+.tg.t0{background:#e3f1e7;color:#24683c}
+.tg.t1{background:#e4eef8;color:#1d5b93}
+.tg.t2{background:#fff0de;color:#6B5000}
+.tg.t3{background:#fbe3dc;color:#a3311a}
+#toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,10px);z-index:45;background:var(--navy);color:#fff;font-size:17px;border-radius:10px;padding:12px 20px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:960px;text-align:center;line-height:1.5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#rot{display:none;position:fixed;left:50%;top:calc(50% + 28.125vw + 26px);transform:translateX(-50%);align-items:center;gap:12px;padding:9px 18px 9px 12px;border:1px solid #2c3e4d;border-radius:999px;background:#2E3133;color:#e3eaef;white-space:nowrap;pointer-events:none;z-index:20}
+#rot svg{width:34px;height:34px;flex:none}
+#rot .ph{transform-box:fill-box;transform-origin:center;animation:rotHint 2.8s var(--ez) infinite}
+#rot b{display:block;font-size:15px;font-weight:700;letter-spacing:.05em}
+#rot span{display:block;font-size:12px;color:#9fb0ba;margin-top:1px}
+@keyframes rotHint{0%,22%{transform:rotate(0)}48%,78%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rot .ph{animation:none}}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+@media (prefers-reduced-motion:reduce){.box,[data-s]{transition:none!important}
+.ci{animation:none!important}}
+#hdr{padding-left:112px;border-left:1.5px solid #d6d0c4}
+#sgn{position:absolute;left:24px;top:22px;width:66px;height:66px;background:var(--ink);border:4px solid var(--accent);color:var(--accent);font:700 34px/58px var(--mono);text-align:center}
+#kick{font-size:17px;letter-spacing:.04em;font-family:inherit;font-weight:700}
+#ttl{font-size:38px;margin-top:4px}
+#stage.L-wide #ttl{font-size:30px}
+.cv h1{font-size:112px;margin-top:14px;letter-spacing:.01em}
+.cv .s{font-size:32px;color:var(--ink);font-weight:500;margin-top:14px}
+.cv-k{font-size:22px;letter-spacing:.04em;font-weight:700}
+.cvm{margin-top:64px;border-top:3px solid var(--ink);padding-top:18px;width:520px}
+.cvm b{font-size:26px}
+.cvm p{font-size:23px;line-height:1.6;color:#3f4447}
+.cv.end h1{font-size:76px;margin-top:4px}
+#stage.L-cover #content:has(.end){padding-top:34px}
+.mem{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:22px;width:640px}
+.mem div{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #cfccc3;padding-bottom:8px}
+.mem b{font-size:26px;white-space:nowrap}
+.mem span{font-size:18px;color:#50555a;white-space:nowrap}
+.endrow{margin-top:26px}
+.qr svg{display:block;width:100%;height:100%}
+.pt{padding:9px 0 9px 18px}
+.pt b{font-size:30px;color:var(--ink)}
+.pt span{font-size:24px;line-height:1.45}
+.score{margin-top:auto;display:grid;grid-template-columns:1.05fr .8fr 1.25fr;gap:14px}
+.score div{background:var(--ink);color:#fff;border-radius:10px;padding:12px 18px}
+.score b{display:block;font-size:34px;color:var(--accent);line-height:1.25}
+.score span{font-size:20px;line-height:1.35;display:block}
+.camrow{display:flex;gap:20px;align-items:center;height:150px}
+.camrow canvas{width:267px;height:150px;border-radius:6px;flex:none;border:2px solid var(--ink)}
+.cs{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cb{display:flex;align-items:baseline;gap:10px}
+#pc .cb b{font:700 60px/1 var(--mono);color:var(--ink)}
+.cb span{font-size:24px;color:#50555a}
+.cl{font-size:20px;font-weight:700;color:#50555a;line-height:1.35}
+.cg{font:500 19px/1.4 var(--mono);color:var(--deep);min-height:26px;white-space:nowrap}
+#pc .cb b.low{color:var(--red)}
+.frs{display:flex;flex-direction:column;gap:9px}
+.fr{display:grid;grid-template-columns:50px 92px 1fr;align-items:center;gap:14px;background:#fbfaf7;border:2px solid #e1ded5;border-radius:10px;padding:8px 14px}
+.fr i{font:700 24px/42px var(--mono);width:46px;height:46px;border:2px solid var(--ink);text-align:center;color:var(--ink);font-style:normal}
+.fr b{font-size:28px}
+.fr span{font-size:23px;color:#3f4447;line-height:1.35}
+.fr.on{border-color:var(--accent);background:#FFF8DC}
+.fr.on i{background:var(--ink);color:var(--accent)}
+.ver{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ver div{border:2px solid var(--ink);border-radius:10px;padding:12px 18px}
+.ver .y{background:var(--accent)}
+.ver b{display:block;font-size:26px}
+.ver span{font-size:20px;line-height:1.4;display:block}
+.ph{overflow:hidden;border-radius:8px;border:2px solid var(--ink);background:var(--ink);min-height:0;position:relative}
+.ph img{display:block;width:100%;height:100%;object-fit:contain}
+.ph img.cov{object-fit:cover}
+.sts{gap:0!important;justify-content:flex-start}
+.stt{border-top:2px solid var(--ink);padding:16px 0 18px}
+.stt b{display:block;font-size:46px;line-height:1.2;font-weight:900}
+.stt span{font-size:23px;color:#50555a;line-height:1.4;display:block}
+.sts .pt{margin-top:6px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tri div,.fn div{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:700;border:2px solid #e1ded5;border-radius:10px;padding:14px 16px;background:#fbfaf7}
+.tri i,.fn i,.rules i,.nx2 i{flex:none;font:700 21px/34px var(--mono);width:38px;height:38px;background:var(--ink);color:var(--accent);text-align:center;font-style:normal}
+.tri .on,.fn .on{border-color:var(--accent);background:#FFF8DC}
+.cht{font-size:25px;font-weight:700;display:flex;justify-content:space-between;align-items:center;line-height:1.4}
+.lgd{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:500}
+.lgd i{width:22px;height:22px;margin-left:12px}
+.chart{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--mono),"Noto Sans TC";fill:#50555a}
+.xa{font-size:20px}
+.xv{font-size:32px;font-weight:700;fill:var(--ink)!important}
+.xv.s{font-size:25px}
+.xv.b{font-size:44px}
+.xl,.xl2,.xk,.xg,.xr{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif!important}
+.xl{font-size:27px;font-weight:700;fill:var(--ink)!important}
+.xl2{font-size:22px}
+.xk{font-size:24px;font-weight:700;fill:var(--ink)!important}
+.xg{font-size:24px;font-weight:700;fill:#22733F!important}
+.xr{font-size:23px;font-weight:700;fill:var(--red)!important}
+.defs{display:flex;flex-direction:column;gap:12px}
+.defs div{font-size:24px;border-top:2px solid var(--ink);padding-top:10px;color:#50555a}
+.defs b{font-size:28px;color:var(--ink);margin-right:16px}
+.big{margin-top:auto;background:var(--ink);color:#fff;border-radius:12px;padding:26px 32px}
+.big h4{font-size:27px}
+.arr{display:flex;align-items:baseline;gap:20px;font-family:var(--mono);font-weight:700;margin:6px 0}
+.arr s{font-size:84px;color:#9da2a6;text-decoration:none}
+.arr i{font-size:54px;color:#9da2a6;font-style:normal}
+.arr b{font-size:128px;line-height:1.1;color:var(--accent)}
+.arr em{font:700 34px "Noto Sans TC","Microsoft JhengHei",sans-serif}
+.big p{font-size:23px;color:#d5d7d6;line-height:1.5}
+.q1{display:flex;flex-direction:column;justify-content:center;gap:14px}
+.q1 b{font-size:30px;line-height:1.4}
+.q1 span{font-size:24px;line-height:1.5;color:var(--red);font-weight:700}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:auto;margin-bottom:auto}
+.rules div{display:flex;gap:14px;align-items:center;border:2px solid #e1ded5;border-radius:10px;background:#fbfaf7;padding:16px 16px;min-height:132px}
+.rules p{font-size:25px;line-height:1.45}
+.rules p b{font-weight:900}
+.rules .on{border-color:var(--accent);background:#FFF8DC}
+.reh{display:flex;flex-direction:column;gap:14px;height:100%;justify-content:space-between}
+.reh h4{font-size:23px;font-weight:500;color:#50555a;margin-bottom:8px}
+.reh h4 b{font-size:28px;color:var(--ink);margin-right:16px}
+.ths{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.th img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);border-radius:5px}
+.th span{display:flex;align-items:center;gap:10px;font-size:21px;margin-top:5px}
+.th span b{background:var(--ink);color:var(--accent);font:700 19px/28px var(--mono);width:30px;text-align:center}
+.gr{display:flex;align-items:center;gap:22px;background:var(--ink);color:#d5d7d6;border-radius:10px;padding:12px 22px 12px 12px}
+.gr img{width:200px;border-radius:5px;display:block}
+.gr p{font-size:23px;line-height:1.45}
+.gr b{display:block;font-size:27px;color:var(--accent)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chips div{background:#efede6;border-radius:10px;text-align:center;padding:10px 0 12px}
+.chips i{font:700 22px var(--mono);color:#50555a}
+.chips b{display:block;font-size:36px;line-height:1.2;color:#22733F}
+.chips .bad b{color:var(--red)}
+.chips .pick{background:var(--ink);box-shadow:0 0 0 4px var(--accent)}
+.chips .pick i{color:var(--accent)}
+.chips .pick b{color:#fff}
+.two2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:auto}
+.two2>div{border:2px solid #e1ded5;border-radius:10px;padding:14px 18px;background:#fbfaf7}
+.two2 b{display:block;font-size:27px}
+.two2 .n{font-size:40px;line-height:1.2}
+.two2 span{font-size:22px;line-height:1.45;display:block;color:#3f4447}
+.two2 .on{border-color:var(--accent);background:#FFF8DC}
+.lim2 b{color:var(--red)}
+.tiles{display:grid;grid-template-columns:.8fr .95fr 1.3fr 1fr;gap:14px;margin-top:auto}
+.tiles div{background:#efede6;border-radius:10px;padding:12px 18px}
+.tiles b{display:block;font-size:37px;font-weight:900;white-space:nowrap;line-height:1.3}
+.tiles span{font-size:22px;color:#50555a;white-space:nowrap}
+.tiles .k{background:var(--ink)}
+.tiles .k b{color:var(--accent)}
+.tiles .k span{color:#fff}
+.fn{display:flex;flex-direction:column;gap:12px}
+.fn div{font-size:26px;padding:13px 16px}
+.qrb{margin-top:auto;display:flex;align-items:center;gap:24px}
+.qrb .qr{width:226px;height:226px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:12px;flex:none}
+.qrb p{font-size:22px;color:#50555a;line-height:1.5}
+.qrb b{display:block;font-size:28px;color:var(--ink)}
+.cc{display:flex;flex-direction:column;gap:14px}
+.cc>div{display:grid;grid-template-columns:236px 1fr;align-items:center;border:2px solid #e1ded5;border-radius:12px;background:#fbfaf7;padding:12px 24px}
+.cc b{font-size:58px;font-weight:900;line-height:1.2;white-space:nowrap}
+.cc p{font-size:27px;font-weight:700;line-height:1.4}
+.cc small{display:block;font-size:22px;font-weight:400;color:#50555a}
+.cc .on{border-color:var(--accent);background:#FFF8DC}
+.nx2{margin-top:auto;background:var(--ink);color:#fff;border-radius:12px;padding:16px 24px;display:flex;flex-direction:column;gap:10px}
+.nx2 h4{font-size:24px;color:var(--accent)}
+.nx2 p{display:flex;gap:14px;align-items:center;font-size:25px}
+.nx2 i{background:var(--accent);color:var(--ink)}
+#stage.srcon [data-zoom]{cursor:zoom-in}
+#zoom{position:absolute;inset:0;z-index:34;background:rgba(20,22,24,.9);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;cursor:zoom-out}
+#zoom.open{display:flex}
+#zoom img{max-width:1520px;max-height:800px;min-width:900px;object-fit:contain}
+#zoom span{color:#fff;font-size:22px}
+#route .st span{font-size:15px}
+#route .st.cur span{font-size:16px}
+#mtag b{background:rgba(255,255,255,.9);color:#24272A;border-radius:4px;padding:3px 9px;font-weight:500}
+.five .stt{padding:11px 0 12px}
+.five .stt b{font-size:44px}
+#kick{font-size:20px}
+#ttl{margin-top:1px}
+#pgb{font-size:16px;padding:2px 10px;top:12px}
+.tag{font-size:19px;padding:4px 10px}
+.tag small{font-size:16px}
+#mbtn button{font-size:16px;padding:6px 13px}
+.only{display:none!important}
+.only.on{display:block!important}
+.cs.nc .cb,.cs.nc .cg{display:none}
+.cs.nc .cl{font-size:28px;color:var(--ink)}
+.lab svg{position:absolute;inset:0;width:100%;height:100%}
+.tri i.w{color:#fff;box-shadow:inset 0 0 0 3px #fff}
+.defs div b{display:block;margin:0}
+.defs{gap:10px}
+.defs div{padding-top:7px;line-height:1.45}
+.big{padding:18px 30px}
+.arr{margin:0}
+.arr b{font-size:112px}
+.arr s{font-size:76px}
+.top6{height:252px}
+.two6.on{display:flex!important;gap:24px;align-items:center;height:252px}
+.two6 .ph{flex:0 0 448px;height:252px}
+.one{background:var(--ink);color:#fff;border-radius:12px;padding:44px 40px;height:252px}
+.one span{display:block;font-size:30px;font-weight:700}
+.one b{display:block;font-size:66px;line-height:1.35;margin-top:8px}
+.one em{font:700 92px/1 var(--mono);color:var(--accent)}
+.rules div{min-height:126px;padding:14px 18px}
+.tw{position:relative}
+.tw i{position:absolute;border:3px solid var(--accent);box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1.5px var(--ink)}
+.gr img{width:206px;height:120px;object-fit:cover}
+.run{height:462px}
+.run svg{display:block;width:100%;height:100%;overflow:visible}
+.rt{font:700 27px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--ink)}
+.rs{font:500 22px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:#50555a}
+.rv{font:700 23px "Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--ink);text-anchor:middle}
+.rn{font:700 32px var(--mono);fill:var(--accent);text-anchor:middle}
+.cp{position:absolute;font-style:normal;font-size:24px;font-weight:700;line-height:1.3;background:var(--accent);color:var(--ink);padding:5px 14px;border-radius:5px;box-shadow:0 0 0 3px var(--ink)}
+.tw i{box-shadow:0 0 0 1.5px var(--ink)}
+#stage.caps #content{height:668px}
+#stage.caps #model{height:600px}
+#stage.caps #param{top:640px}
+#stage.caps #route{display:none}
+#say{top:832px;right:150px;height:58px}
+#say .tx{font-size:20px;line-height:1.35;padding:5px 16px}
+#say .tx{white-space:normal;text-overflow:clip}
+#say .no{font-size:16px}
+#stage{touch-action:manipulation;-webkit-user-select:none;-webkit-touch-callout:none}
+.ld{font-size:26px;color:#50555a;padding:10px 4px}
+#stage.L-cover #gl{-webkit-mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%)}
+</style>
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.min.js?v=4741164ade", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.min.js?v=e553229795"}}
+</script>
+</head>
+<body>
+<div id="rot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M36 9A17 17 0 0 0 12 9M16.9 8.1L12 9l.9-4.9" fill="none" stroke="#F6C700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g class="ph" fill="none" stroke="#e3eaef" stroke-width="2.2" stroke-linecap="round"><rect x="17" y="12" width="14" height="24" rx="3"/><path d="M22 32.5h4"/></g></svg><div><b>請把手機橫放</b><span>畫面更大・點一下換下一步</span></div></div>
+<div id="stage" class="L-flat">
+  <div id="hdr" class="box"><div id="sgn"></div><div id="kick"></div><div id="ttl"></div><div id="pgb"></div></div>
+  <div id="content" class="box"><p class="ld">載入中…</p></div>
+  <div id="model" class="box"><div id="mview"><canvas id="gl"></canvas><div id="lbl"><svg id="lsvg"></svg></div></div><div id="mtag"></div><div id="mbtn" class="ui"></div></div>
+  <div id="param" class="box"><div id="ro"></div><div id="pc"></div><div id="ctrl" class="ui"></div></div>
+  <div id="say"><span class="no" id="sayno"></span><span class="tx" id="saytx"></span><span id="dots"></span></div>
+  <div id="route"></div>
+  <div id="tools" class="ui"><button id="bPv" class="tx pv" title="講者視窗 (P)">講者</button><button id="bQa" class="tx pv" title="備答卡 (Q)">備答</button><button id="bPrev" title="上一步">‹</button><button id="bNext" title="下一步">›</button><button id="bFs" title="全螢幕 (F)">⛶</button></div>
+  <div id="fade"></div>
+  <div id="err"></div>
+</div>
+<script>
+window.addEventListener('error',function(ev){var e=document.getElementById('err');if(e){e.style.display='flex';e.innerHTML='程式錯誤：'+(ev.message||'')+'<br>行 '+(ev.lineno||'');}});
+</script>
+<script>
+setTimeout(function(){if(window.__deck)return;var e=document.getElementById('err');if(e&&e.style.display!=='flex'){e.style.display='flex';e.innerHTML='還沒載入完成。<br>網路太慢請再等一下；一直沒出現，請改用新版的 Chrome、Edge 或 Safari，或開離線版。';}},20000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ================= 基本設定 ================= */
+const W = 1600, H = 900, TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const stage = $('stage'), glc = $('gl'), mview = $('mview');
+const C = {
+  steel: '#c3cad0', dark: '#4a5560', edge: '#33414e', navy: '#24272A', water: '#2b7fd6', accent: '#F6C700', probe: '#c2410c',
+  paint: '#d6d9d5', paint2: '#c3c7c3', head: '#7a828a', head2: '#8c949b', rail: '#565d64', black: '#212529',
+  mach: '#a3abb2', brush: '#bcc3c9', alu: '#d3d9de', brass: '#b8924f', clip: '#c4c9ce', cab: '#e8e8e3'
+};
+const HOTE = new THREE.Color('#F6C700');
+const NOAUTO = location.search.includes('shot') || navigator.webdriver === true;   // 截圖、自動測試時不自動降畫質
+
+const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
+/* 手機（觸控、螢幕短邊 ≤ 600）預設不畫陰影：比較順、也比較省電 */
+const PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600;
+const V3D = false;
+renderer.shadowMap.enabled = !PHONE; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const SH = { dirty: true, scene: null };             // 陰影只在場景有變動時重算
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 900);
+camera.up.set(0, 0, 1); camera.position.set(20, -55, 24);
+const controls = new OrbitControls(camera, glc);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.rotateSpeed = 0.7; controls.autoRotateSpeed = 0.8;
+controls.maxPolarAngle = Math.PI * .485; controls.minDistance = 8; controls.maxDistance = 170;   // 不鑽到地板下、不穿出廠房
+
+let K = 1, PR = 1, PRMAX = 2.5, VW = 0, VH = 0, VPR = 0;
+function fit() {
+  K = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${K})`;
+  PR = V3D ? Math.min(PRMAX, devicePixelRatio || 1, 2) : Math.min(PRMAX, (devicePixelRatio || 1) * K);
+}
+addEventListener('resize', fit);
+function sizeView() {
+  const w = mview.clientWidth, h = mview.clientHeight;
+  if (!w || !h) return false;
+  if (w !== VW || h !== VH || PR !== VPR) {
+    VW = w; VH = h; VPR = PR;
+    renderer.setPixelRatio(PR); renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    /* 3D 模式在手機直拿時畫面很窄：加大視角，讓整台機台放得下 */
+    if (V3D) camera.fov = w / h < 1.2 ? Math.min(80, 2 * Math.atan(Math.tan(18 * Math.PI / 180) * 1.2 / (w / h)) * 180 / Math.PI) : 36;
+    camera.updateProjectionMatrix();
+  }
+  return true;
+}
+/* 電腦太慢時自動降畫質：先降解析度，再關陰影（截圖、測試時不啟用） */
+const PG = { ema: 16, slow: 0, lvl: 0 };
+function perfTick(ms) {
+  if (NOAUTO || document.hidden || ms > 250 || PG.lvl >= 2) return;
+  PG.ema += (ms - PG.ema) * .05;
+  PG.slow = PG.ema > 36 ? PG.slow + ms : Math.max(0, PG.slow - ms * .5);
+  if (PG.slow < 4000) return;
+  PG.lvl++; PG.slow = 0; PG.ema = 16;
+  if (PG.lvl === 1) { PRMAX = 1.25; fit(); }
+  else { QL.low = true; setShadows(false); }
+}
+/* 陰影開關：材質要重新編譯，陰影圖也要重畫 */
+function setShadows(on) {
+  if (renderer.shadowMap.enabled === on) return;
+  renderer.shadowMap.enabled = on; SH.dirty = true;
+  SLIDES.forEach(s => s.scene3 && s.scene3.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }));
+}
+/* 手動低畫質（L 鍵）：關陰影、解析度上限 1；手動切過之後就不再自動降畫質 */
+const QL = { low: false };
+function setQuality(low) {
+  QL.low = low; PG.lvl = 2;
+  PRMAX = low ? 1 : 2.5; fit();
+  setShadows(!low);
+  return low;
+}
+
+/* ================= 小工具 ================= */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const fmt = (v, d = 2) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d);
+const V3 = a => new THREE.Vector3(...a);
+const match = (n, list) => list.some(f => f.endsWith('*') ? n.startsWith(f.slice(0, -1)) : n === f);
+function canvasTex(w, h, fn, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); }
+  return t;
+}
+function rng(seed) {
+  return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const TEXC = {};                                       // 各頁共用的貼圖、材質、幾何
+const cached = (k, fn) => TEXC[k] || (TEXC[k] = fn());
+
+/* 幾何：合併、平滑法線、圓角方塊、擠出、圓柱、圓角管線 */
+function mergeG(list) {
+  const gs = list.map(g => g.index ? g.toNonIndexed() : g);
+  gs.forEach(g => { if (!g.attributes.normal) g.computeVertexNormals(); });
+  const uvOK = gs.every(g => g.attributes.uv);
+  let n = 0; gs.forEach(g => { n += g.attributes.position.count; });
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = uvOK ? new Float32Array(n * 2) : null;
+  let o = 0;
+  for (const g of gs) {
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    if (uv) uv.set(g.attributes.uv.array, o * 2);
+    o += g.attributes.position.count;
+  }
+  const m = new THREE.BufferGeometry();
+  m.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  if (uv) m.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return m;
+}
+function creaseNormals(g, deg = 40) {
+  g = g.index ? g.toNonIndexed() : g;
+  const p = g.attributes.position.array, n = p.length / 3, cs = Math.cos(deg * Math.PI / 180), fn = new Float32Array(n * 3);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < n; i += 3) {
+    a.fromArray(p, i * 3); b.fromArray(p, i * 3 + 3).sub(a); c.fromArray(p, i * 3 + 6).sub(a); b.cross(c).normalize();
+    for (let k = 0; k < 3; k++) b.toArray(fn, (i + k) * 3);
+  }
+  const map = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(p[i * 3] * 500) + ',' + Math.round(p[i * 3 + 1] * 500) + ',' + Math.round(p[i * 3 + 2] * 500);
+    const l = map.get(k); if (l) l.push(i); else map.set(k, [i]);
+  }
+  const out = new Float32Array(n * 3);
+  for (const l of map.values()) for (const i of l) {
+    let x = 0, y = 0, z = 0;
+    for (const j of l) if (fn[i * 3] * fn[j * 3] + fn[i * 3 + 1] * fn[j * 3 + 1] + fn[i * 3 + 2] * fn[j * 3 + 2] >= cs) { x += fn[j * 3]; y += fn[j * 3 + 1]; z += fn[j * 3 + 2]; }
+    const L = Math.hypot(x, y, z) || 1; out[i * 3] = x / L; out[i * 3 + 1] = y / L; out[i * 3 + 2] = z / L;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3)); return g;
+}
+function rr(x0, x1, y0, y1, r) {
+  r = Math.min(r, (x1 - x0) / 2 - 1e-3, (y1 - y0) / 2 - 1e-3);
+  const s = new THREE.Shape();
+  if (r < 2e-3) { s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s; }
+  s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x1, y1 - r); s.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x0 + r, y1); s.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x0, y0 + r); s.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+const M_X = new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1);   // 形狀 (y,z)，沿 x 擠出
+/* 圓角方塊：r＝沿擠出方向的稜邊圓角，bv＝兩端倒角；steps 給變形用 */
+function rbox(b, { r = .2, bv = .08, axis = 'z', steps = 1, seg = 4 } = {}) {
+  const [x0, x1, y0, y1, z0, z1] = b;
+  const [A, B, L0, L1] = axis === 'x' ? [[y0, y1], [z0, z1], x0, x1] : axis === 'y' ? [[x0, x1], [z0, z1], y0, y1] : [[x0, x1], [y0, y1], z0, z1];
+  bv = Math.max(0, Math.min(bv, (L1 - L0) / 2 - 1e-3, (A[1] - A[0]) / 2 - 1e-3, (B[1] - B[0]) / 2 - 1e-3));
+  const sh = rr(A[0] + bv, A[1] - bv, B[0] + bv, B[1] - bv, Math.max(r - bv, 0));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: L1 - L0 - 2 * bv, steps, bevelEnabled: bv > 1e-3, bevelThickness: bv, bevelSize: bv, bevelSegments: 3, curveSegments: seg });
+  if (axis === 'x') { g.translate(0, 0, L0 + bv); g.applyMatrix4(M_X); }
+  else if (axis === 'y') { g.translate(0, 0, -L1 + bv); g.rotateX(Math.PI / 2); }
+  else g.translate(0, 0, L0 + bv);
+  return creaseNormals(g);
+}
+/* 形狀 (x,z) 沿 y 擠出 */
+function extY(sh, y0, y1) { const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, steps: 1, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -y1); g.rotateX(Math.PI / 2); return creaseNormals(g); }
+function cyl(r, h, axis, c, seg = 20, r2, hs = 1) {
+  const g = new THREE.CylinderGeometry(r2 ?? r, r, h, seg, hs);
+  if (axis === 'z') g.rotateX(Math.PI / 2); else if (axis === 'x') g.rotateZ(-Math.PI / 2);
+  return g.translate(...c);
+}
+function boxG(x0, x1, y0, y1, z0, z1, sx = 1, sy = 1, sz = 1) {
+  return new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, sx, sy, sz).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+}
+/* 折線轉圓角路徑（水管、訊號線） */
+function roundPath(pts, rad = .5) {
+  const P = pts.map(V3), path = new THREE.CurvePath(); let cur0 = P[0].clone();
+  for (let i = 1; i < P.length - 1; i++) {
+    const a = P[i - 1], b = P[i], c = P[i + 1], d1 = b.clone().sub(a), d2 = c.clone().sub(b);
+    const r = Math.min(rad, d1.length() / 2, d2.length() / 2);
+    const p1 = b.clone().addScaledVector(d1.normalize(), -r), p2 = b.clone().addScaledVector(d2.normalize(), r);
+    if (cur0.distanceTo(p1) > 1e-4) path.add(new THREE.LineCurve3(cur0.clone(), p1));
+    path.add(new THREE.QuadraticBezierCurve3(p1, b.clone(), p2)); cur0 = p2;
+  }
+  path.add(new THREE.LineCurve3(cur0, P[P.length - 1].clone()));
+  return path;
+}
+function poly(pts) {
+  const P = pts.map(p => p.isVector3 ? p.clone() : V3(p)), L = [0];
+  for (let i = 1; i < P.length; i++) L.push(L[i - 1] + P[i].distanceTo(P[i - 1]));
+  const len = L[L.length - 1];
+  return {
+    P, len, at(t, out) {
+      const d = (((t % 1) + 1) % 1) * len; let k = 1;
+      while (k < L.length - 1 && L[k] < d) k++;
+      const u = (d - L[k - 1]) / ((L[k] - L[k - 1]) || 1); return out.copy(P[k - 1]).lerp(P[k], u);
+    }
+  };
+}
+
+/* ================= 零件系統（聚焦 / 高亮） ================= */
+function part(S, name, { pos = [0, 0, 0], ex = [0, 0, 0], eg = 'main' } = {}) {
+  const root = new THREE.Group(), spin = new THREE.Group(); root.add(spin); root.position.set(...pos); S.world.add(root);
+  const p = { name, root, spin, base: V3(pos), ex: V3(ex), eg, mats: [], vis: 1, visT: 1, hot: 0, hotT: 0 };
+  S.parts[name] = p; if (!S.egs.includes(eg)) S.egs.push(eg); return p;
+}
+function addMesh(p, geo, color, o = {}) {
+  const fill = new THREE.MeshStandardMaterial({
+    color, transparent: true, opacity: o.op ?? 1, metalness: o.metal ?? 0.15, roughness: o.rough ?? 0.55,
+    side: o.side ?? THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, map: o.map || null,
+    vertexColors: !!o.vc, emissive: o.emap ? '#ffffff' : '#000000', emissiveMap: o.emap || null, envMapIntensity: o.env ?? 1
+  });
+  if (o.emap) fill.emissiveIntensity = o.ei ?? 1;
+  const mesh = new THREE.Mesh(geo, fill), cs = o.cast !== false;
+  mesh.castShadow = cs; mesh.receiveShadow = o.recv !== false;
+  (o.parent || p.spin).add(mesh);
+  const rec = { fill, base: new THREE.Color(color), op: fill.opacity, noDepth: !!o.noDepth, glow: o.glow ?? .45, mesh, cs, keepColor: !!o.emap, gcol: o.gcol ? new THREE.Color(o.gcol) : null };
+  if (o.noDepth) { fill.depthWrite = false; mesh.renderOrder = 2; }
+  if (o.ol) {                                           // 高亮外框：平常隱藏，講到時變橘色
+    const lm = new THREE.LineBasicMaterial({ color: HOTE, transparent: true, opacity: 0 });
+    const ls = new THREE.LineSegments(new THREE.EdgesGeometry(boxG(...o.ol)), lm); mesh.add(ls);
+    rec.line = lm; rec.lbase = HOTE.clone(); rec.lop = 0; rec.hl = .95;
+  } else if (o.edges !== false) {
+    const lg = new THREE.EdgesGeometry(geo, o.ang ?? 35);
+    const lm = new THREE.LineBasicMaterial({ color: o.edge || C.edge, transparent: true, opacity: o.eop ?? 0.22 });
+    const ls = new THREE.LineSegments(lg, lm); mesh.add(ls); mesh.userData.edge = ls;
+    rec.line = lm; rec.lbase = new THREE.Color(o.edge || C.edge); rec.lop = lm.opacity;
+  }
+  p.mats.push(rec); mesh.userData.rec = rec; return mesh;
+}
+function addObj(p, obj, mat, color, op = 1) {
+  p.spin.add(obj);
+  const rec = mat.isLineBasicMaterial || mat.isLineDashedMaterial ? { line: mat, lbase: new THREE.Color(color), lop: op } : { fill: mat, base: new THREE.Color(color), op, keepColor: true };
+  p.mats.push(rec); return obj;
+}
+
+const IMG = {"car": "img/car.webp?v=2e1a61e50b", "grout": "img/grout.webp?v=fc43735805", "grout_c": "img/grout_c.webp?v=75bb47139d", "labels": "img/labels.webp?v=baf732efd1", "poster": "img/poster.webp?v=8d2bad1b6c", "sheet": "img/sheet.webp?v=74b56d73e6", "std_1": "img/std_1.webp?v=00fa0035cd", "std_2": "img/std_2.webp?v=2e5daf11e2", "std_3": "img/std_3.webp?v=755f8574ac", "std_4": "img/std_4.webp?v=a75708334e", "std_5": "img/std_5.webp?v=fe78338539", "std_6": "img/std_6.webp?v=5028e06168", "tilt_1": "img/tilt_1.webp?v=5aa22a3c59", "tilt_2": "img/tilt_2.webp?v=90ba755647", "tilt_3": "img/tilt_3.webp?v=89a6a5e930", "tilt_4": "img/tilt_4.webp?v=2124cb8009", "tilt_5": "img/tilt_5.webp?v=4552668608", "tilt_6": "img/tilt_6.webp?v=07e59b4590", "two": "img/two.webp?v=4d5b095a56"};
+/* =====================================================================
+   3D 場景：1 單位 = 2 cm；車沿 x 方向走。車固定在原點，地面往後捲，畫面一直跟著車。
+   示意模型：螺絲放大約 1.5 倍才看得清楚；偵測框是照幾何位置畫的，不是真的跑模型。
+   ===================================================================== */
+const U = 2, BG = '#dedbd2';                          // cm／單位
+const YEL = '#F6C700', RED = '#D7261E', OKG = '#2F9E57', INK = '#24272A';
+const TILE = 40;                                       // 一塊地磚 40 cm
+function terrazzo(x, w, h, seed = 7, joint = true) {
+  const R = rng(seed); x.fillStyle = '#b5a488'; x.fillRect(0, 0, w, h);
+  const cs = ['#8c7d62', '#dccfb4', '#74706a', '#8a5426', '#e8dcc2', '#5d6064', '#a06a30'];
+  for (let i = 0; i < 6500; i++) {
+    const r = (R() < .16 ? 3 + R() * 5 : 1 + R() * 2.2) * w / 1024; x.globalAlpha = .4 + R() * .55; x.fillStyle = cs[R() * cs.length | 0];
+    x.beginPath(); x.ellipse(R() * w, R() * h, r, r * (.55 + R() * .45), R() * 3, 0, TAU); x.fill();
+  }
+  x.globalAlpha = 1;
+  if (joint) { x.fillStyle = '#5b574f'; const t = w * .009; x.fillRect(0, 0, t, h); x.fillRect(0, 0, w, t); }
+}
+const floorCv = () => cached('floorcv', () => { const c = document.createElement('canvas'); c.width = c.height = 1024; terrazzo(c.getContext('2d'), 1024, 1024); return c; });
+/* 數字牌：黃底黑字，跟滑行道標誌同一個樣子 */
+function signTex(n) { return cached('sign' + n, () => canvasTex(96, 96, (x, w, h) => { x.fillStyle = INK; x.fillRect(0, 0, w, h); x.strokeStyle = YEL; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = YEL; x.font = '700 58px "Roboto Mono",monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), w / 2, h / 2 + 4); })); }
+
+function envTexture() {
+  return cached('env', () => {
+    const sc = new THREE.Scene(), room = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#a9a69d', side: THREE.BackSide }));
+    room.scale.set(120, 120, 50); room.position.z = 20; sc.add(room);
+    const lamp = new THREE.MeshBasicMaterial({ color: '#ffffff' }); lamp.color.multiplyScalar(5);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(22, 4), lamp); m.rotation.x = Math.PI; m.position.set(i * 34, j * 30, 44); sc.add(m); }
+    const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(sc, .04); pm.dispose(); return rt.texture;
+  });
+}
+function setupScene3(S) {
+  const sc = S.scene3; sc.background = new THREE.Color(BG); sc.fog = new THREE.Fog(BG, 85, 210); sc.environment = envTexture();
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xa59c8b, .75); hemi.position.set(0, 0, 1); sc.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff6e6, 2.1); key.position.set(18, -26, 44); key.castShadow = true; key.shadow.mapSize.set(1536, 1536);
+  Object.assign(key.shadow.camera, { left: -30, right: 30, top: 28, bottom: -28, near: 8, far: 110 }); key.shadow.camera.updateProjectionMatrix();
+  key.shadow.bias = -.0006; key.shadow.normalBias = .03; sc.add(key, key.target);
+}
+
+/* 10 個物體：間隔 30 cm。順序照 12/15 正式比賽錄影的先後（c 粉筆、s 螺絲） */
+const ORDER = 'scssscscsc';
+const CONF = [80, 82, 82, 84, 86, 83], CONFC = [74, 84, 79, 77];   // 12/15 的信心：螺絲看存圖、粉筆看錄影
+function runItems() {
+  const R = rng(5); let k = 0, c = 0;
+  return [...ORDER].map((t, i) => ({ t, x: 30 * (i + 1), y: (R() - .5) * 3, a: t === 's' ? 78 + R() * 26 : 74 + R() * 34, n: t === 's' ? ++k : 0, conf: t === 's' ? CONF[k - 1] : CONFC[c++] }));
+}
+const pairItems = () => [{ t: 's', x: 30, y: 1.2, a: 48, n: 5, conf: 86 }, { t: 's', x: 52, y: -2.6, a: 128, n: 6, conf: 92 }];
+const SL = 5.6, CL = 9;                                 // 螺絲、粉筆長度 cm
+const soloItem = () => [{ t: 's', x: 0, y: 0, a: 90, n: 1, conf: 88 }];
+const hw = o => { const L = (o.t === 's' ? SL : CL) / 2, a = o.a * Math.PI / 180, W2 = .8; return [Math.abs(Math.cos(a)) * L + W2, Math.abs(Math.sin(a)) * L + W2]; };   // 框的半寬、半高 cm
+
+function screwGeo() {
+  return cached('screw', () => {
+    const z1 = SL / U / 2, pts = [[0, z1], [.46, z1], [.46, z1 - .08], [.19, z1 - .46], [.19, z1 - .8]].map(p => new THREE.Vector2(...p));
+    for (let z = z1 - .8; z > -z1 + .3; z -= .13) { pts.push(new THREE.Vector2(.23, z - .05)); pts.push(new THREE.Vector2(.14, z - .11)); }
+    pts.push(new THREE.Vector2(0, -z1));
+    const g = new THREE.LatheGeometry(pts.reverse(), 18); g.computeVertexNormals(); return g;   // 沿 y 軸
+  });
+}
+function buildFloor(S) {
+  const t = new THREE.CanvasTexture(floorCv()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(360 * U / TILE, 300 * U / TILE);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(360, 300), new THREE.MeshStandardMaterial({ map: t, roughness: .42, metalness: 0, envMapIntensity: .5 })); m.receiveShadow = true; S.world.add(m); S.floorT = t;
+}
+function frameGeo(o) { const [a, b] = hw(o), bar = .13, A = a / U + .2, B = b / U + .2; return mergeG([boxG(-A, A, -B, -B + bar, .02, .08), boxG(-A, A, B - bar, B, .02, .08), boxG(-A, -A + bar, -B, B, .02, .08), boxG(A - bar, A, -B, B, .02, .08)]); }
+function buildItems(S) {
+  const p = part(S, 'items'); S.itemG = [];
+  for (const o of S.items) {
+    const g = new THREE.Group(); p.spin.add(g);
+    const rot = new THREE.Group(); rot.rotation.z = (o.a - 90) * Math.PI / 180; g.add(rot);
+    if (o.t === 's') { addMesh(p, screwGeo(), '#b9913f', { parent: rot, metal: .85, rough: .32, edges: false }).position.z = .42; }
+    else addMesh(p, cached('chalk', () => new THREE.CylinderGeometry(.38, .42, CL / U, 20)), '#e6cd3f', { parent: rot, rough: .95, metal: 0, edges: false }).position.z = .46;
+    const fr = new THREE.Mesh(frameGeo(o), new THREE.MeshBasicMaterial({ color: o.t === 's' ? '#ffcf00' : '#6b6f73', transparent: true, toneMapped: false }));
+    g.add(fr);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({ color: '#ffcf00', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); ring.position.z = .14; g.add(ring);
+    let sp = null;
+    if (o.t === 's') { sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex(o.n), transparent: true, toneMapped: false })); sp.scale.set(2.3, 2.3, 1); sp.position.set(0, 0, 4); g.add(sp); }
+    S.itemG.push({ g, rot, fr, ring, sp, ringT: 9 });
+  }
+}
+const CAMZ = 15.6, CAMX = 0;                            // 鏡頭離地約 30 cm
+function buildCar(S) {
+  const car = part(S, 'car'), Y = 10;                  // 車身中心在跑道旁 20 cm
+  /* 底盤：兩頭寬、中間窄，照實車外形 */
+  const sh = new THREE.Shape(); const P = [[-8.4, -2.4], [-7.4, -3.5], [-3.2, -3.5], [-1.4, -2.2], [1.4, -2.2], [3.2, -3.5], [7.4, -3.5], [8.4, -2.4], [8.4, 2.4], [7.4, 3.5], [3.2, 3.5], [1.4, 2.2], [-1.4, 2.2], [-3.2, 3.5], [-7.4, 3.5], [-8.4, 2.4]];
+  P.forEach((q, i) => i ? sh.lineTo(...q) : sh.moveTo(...q)); sh.closePath();
+  const deck = new THREE.ExtrudeGeometry(sh, { depth: 1.25, bevelEnabled: true, bevelThickness: .18, bevelSize: .18, bevelSegments: 2, curveSegments: 4 }); deck.translate(0, Y, 2.2);
+  addMesh(car, creaseNormals(deck, 30), '#26292c', { metal: .25, rough: .5, eop: .5, edge: '#0c0d0e' });
+  addMesh(car, mergeG([boxG(-6.8, -3.4, Y - 2.4, Y + 2.4, 1.3, 2.2), boxG(3.4, 6.8, Y - 2.4, Y + 2.4, 1.3, 2.2)]), '#16181a', { edges: false });
+  const bolts = []; for (const [x, y] of [[-6.9, -2.6], [-6.9, 2.6], [6.9, -2.6], [6.9, 2.6], [-3.6, 0], [3.6, 0]]) bolts.push(cyl(.24, .12, 'z', [x, Y + y, 3.68], 10));
+  addMesh(car, mergeG(bolts), '#8b9196', { metal: .8, rough: .3, edges: false });
+  addMesh(car, cyl(.3, .14, 'z', [7.1, Y, 3.7], 16), '#36a3ff', { edges: false, gcol: '#36a3ff' }).material.emissive.set('#1d7fe0');
+  /* 輪子 */
+  S.wheels = [];
+  for (const [x, y] of [[-5.4, -4.7], [-5.4, 4.7], [5.4, -4.7], [5.4, 4.7]]) {
+    const w = new THREE.Group(); w.position.set(x, Y + y, 2.1); car.spin.add(w); S.wheels.push(w);
+    addMesh(car, cached('tyre', () => new THREE.CylinderGeometry(2.1, 2.1, 1.0, 36)), '#1b1d1f', { parent: w, rough: .85, eop: .35 });
+    addMesh(car, cached('hub', () => mergeG([new THREE.CylinderGeometry(1.35, 1.35, 1.12, 28), ...[0, 1, 2, 3, 4].map(i => new THREE.BoxGeometry(.34, 1.2, 2.3).translate(0, 0, .2).rotateY(i * TAU / 5))])), '#4a4f54', { parent: w, metal: .5, rough: .4, edges: false });
+  }
+  /* 支架：直桿、關節、橫臂伸到跑道上方 */
+  const arm = part(S, 'arm');
+  addMesh(arm, mergeG([cyl(1.0, .7, 'z', [0, Y, 4.0], 24), cyl(.42, 11, 'z', [0, Y, 9.4], 18)]), '#33373b', { metal: .4, rough: .4, edges: false });
+  addMesh(arm, cyl(1.05, 1.5, 'x', [0, Y, 15.2], 26), '#1f2225', { metal: .3, rough: .45, eop: .35 });
+  addMesh(arm, cyl(.85, .5, 'x', [1.1, Y, 15.2], 8), '#5c6268', { metal: .5, edges: false });
+  const br = new THREE.CylinderGeometry(.42, .42, Math.hypot(Y - .6, 2.4), 18); br.rotateX(Math.atan2(2.4, -(Y - .6)) ); br.translate(0, (Y + .6) / 2, 16.4); addMesh(arm, br, '#33373b', { metal: .4, rough: .4, edges: false });
+  addMesh(arm, cyl(.8, 1.3, 'x', [0, .7, 17.5], 22), '#1f2225', { metal: .3, eop: .35 });
+  /* 相機：長條形網路攝影機，鏡頭朝下 */
+  const cam = part(S, 'cam');
+  addMesh(cam, rbox([-2.6, 2.6, -.85, .85, CAMZ, CAMZ + 1.5], { r: .75, bv: .25, axis: 'x', seg: 6 }), '#2b2f33', { metal: .2, rough: .38, eop: .3 });
+  addMesh(cam, cyl(.62, .2, 'z', [CAMX, 0, CAMZ - .06], 28), '#0c0e10', { metal: .6, rough: .12, edges: false });
+  addMesh(cam, cyl(.32, .22, 'z', [CAMX, 0, CAMZ - .1], 24), '#28506e', { metal: .9, rough: .05, edges: false });
+  /* USB 線：從相機沿支架回到平板 */
+  const cab = part(S, 'cable');
+  const cv = new THREE.CatmullRomCurve3([[-1.6, .4, 16.9], [-3.4, 3, 18.3], [-2.9, 7, 16.4], [-1.2, Y + .8, 12], [-2.6, Y + 1.9, 7], [-7.6, Y + 5.6, 3.2], [-10, Y + 8, 1.0], [-11.4, Y + 9.8, 1.7], [-12.4, Y + 10.4, 4.4]].map(V3));
+  addMesh(cab, new THREE.TubeGeometry(cv, 70, .17, 8), '#17191b', { rough: .7, edges: false });
+  /* 平板：網頁版在上面跑 */
+  const tb = part(S, 'tablet', { pos: [-19, Y + 8, 0] }); tb.spin.rotation.z = .36;
+  const g = new THREE.Group(); g.position.set(0, 0, 7.4); g.rotation.x = -.26; tb.spin.add(g);
+  addMesh(tb, rbox([-7, 7, -.22, .22, -4.9, 4.9], { r: .6, bv: .08, axis: 'y' }), '#2b2e31', { parent: g, metal: .5, rough: .4, eop: .3 });
+  S.tcv = document.createElement('canvas'); S.tcv.width = 640; S.tcv.height = 440; S.ttx = new THREE.CanvasTexture(S.tcv); S.ttx.colorSpace = THREE.SRGBColorSpace; S.ttx.anisotropy = 8;
+  addMesh(tb, new THREE.PlaneGeometry(13.1, 9).rotateX(Math.PI / 2).translate(0, -.24, 0), '#000000', { parent: g, emap: S.ttx, ei: 1.05, edges: false, cast: false, rough: .3 });
+  addMesh(tb, mergeG([boxG(-3.4, 3.4, .4, 4.6, 0, .4), boxG(-.5, .5, 1.2, 1.7, .3, 7.2)]), '#3d4247', { metal: .4, eop: .25 });
+  /* 鏡頭看到的範圍 */
+  const cone = part(S, 'cone'); const a = S.vw / U / 2, b = a * 9 / 16, top = [CAMX, 0, CAMZ - .1], c4 = [[-a, -b, .05], [a, -b, .05], [a, b, .05], [-a, b, .05]], pos = [];
+  for (let i = 0; i < 4; i++) pos.push(...top, ...c4[i], ...c4[(i + 1) % 4]);
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.computeVertexNormals();
+  const cm = new THREE.MeshBasicMaterial({ color: '#ffd21a', transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }); addObj(cone, new THREE.Mesh(cg, cm), cm, '#ffd21a', .13);
+  const lm = new THREE.LineBasicMaterial({ color: '#d9a800', transparent: true, opacity: .8 }); addObj(cone, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(c4.flatMap(c => [V3(top), V3(c)])), lm), lm, '#d9a800', .7);
+  const fm = new THREE.MeshBasicMaterial({ color: '#f6c700', transparent: true, toneMapped: false }), t = .16;
+  addObj(cone, new THREE.Mesh(mergeG([boxG(-a, a, -b, -b + t, .02, .06), boxG(-a, a, b - t, b, .02, .06), boxG(-a, -a + t, -b, b, .02, .06), boxG(a - t, a, -b, b, .02, .06)]), fm), fm, '#f6c700', .95);
+  cone.mats.forEach(q => { q.noDepth = true; }); cm.depthWrite = false; cone.spin.children.forEach(q => { q.renderOrder = 3; });   // 不寫深度，才不會擋掉錐形裡的螺絲、框、編號牌
+  /* 離地 30 cm 的尺寸線 */
+  const dim = part(S, 'dim'); addMesh(dim, mergeG([boxG(-a - 1.6, -a - 1.45, -.07, .07, 0, CAMZ), boxG(-a - 2.4, -a - .6, -.07, .07, 0, .14), boxG(-a - 2.4, -a - .6, -.07, .07, CAMZ - .14, CAMZ), boxG(-a - .7, -2.7, -.05, .05, CAMZ - .1, CAMZ)]), RED, { edges: false, cast: false, rough: .6, metal: 0 });
+}
+/* ---------- 計數規則：和程式相同（連續 3 張、框離邊緣 5%、隔 0.8 秒） ---------- */
+function runReset(S, x0 = -26) {
+  S.run = { x: x0, t: 0, fa: 0, st: S.items.map(() => ({ n: 0, beep: false, t: 0 })), count: S.base0 || 0, last: -9, lock: false, empty: 9, log: '', flash: 0, hold: 0 };
+  S.items.forEach((o, i) => { if (o.x < x0 - 6) { S.run.st[i].beep = o.t === 's'; if (o.t === 's') S.run.count++; } });
+  S.itemG && S.itemG.forEach(g => g.ringT = 9);
+}
+let AC = null, SNDON = false;                          // 逼聲：預設關；打開後整份簡報都有效
+function setSnd(on) { SNDON = on; try { if (on && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } if (on) beepSound(); }   // playback：iPad 靜音時也聽得到
+function beepSound() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 1500; o.type = 'square'; g.gain.setValueAtTime(.07, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0008, AC.currentTime + .16); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .17); } catch (e) { } }
+const inView = (S, i) => { const o = S.items[i], d = o.x - S.run.x; return Math.abs(d) - hw(o)[0] < S.vw / 2 ? d : null; };
+function runStep(S, dt) {
+  const r = S.run, V = S.speed || 13; if (r.hold > 0) { r.hold -= dt; if (r.hold <= 0) runReset(S, S.x0 ?? -26); return; }
+  r.x += V * dt; r.t += dt; r.flash = Math.max(0, r.flash - dt); r.fa += dt;
+  const F = S.fdt || (S.params.stage === 4 ? .35 : .05);   // 每秒 20 張；追蹤那一步和第 6 頁放慢，才看得到 1/3 → 2/3 → 3/3
+  while (r.fa >= F) {
+    r.fa -= F; let any = false;
+    S.items.forEach((o, i) => {
+      const d = inView(S, i), s = r.st[i]; if (d === null || o.t !== 's') return; any = true;
+      const ok = Math.abs(d) + hw(o)[0] < S.vw / 2 * .9; if (!ok || s.beep) return;
+      s.n++; const blank = S.params.rule === 'blank';
+      if (s.n >= 3 && r.t - r.last >= .8 && !(blank && r.lock)) {
+        s.beep = true; s.t = r.t; r.last = r.t; r.count++; r.lock = true; r.flash = .45; S.itemG[i].ringT = 0;
+        r.log = `#${r.count}　screw ${o.conf}%`; if (SNDON && !FAST) beepSound();
+      }
+    });
+    r.empty = any ? 0 : r.empty + F; if (r.empty >= .5) r.lock = false;
+  }
+  if (r.x > S.items[S.items.length - 1].x + (S.tail ?? 30)) r.hold = 2.6;
+}
+/* ---------- 鏡頭畫面（2D） ---------- */
+function drawCam(x, w, h, S) {
+  const vw = S.vw, k = w / vw, X = S.run.x, st = S.params.stage, r = S.run, tl = TILE * k;
+  x.save(); x.beginPath(); x.rect(0, 0, w, h); x.clip();
+  const cv = floorCv(), ox = -(((X - vw / 2) % TILE) + TILE) % TILE * k, oy = (h / 2 - tl * .62);
+  for (let a = ox; a < w; a += tl) for (let b = oy - tl; b < h; b += tl) x.drawImage(cv, a, b, tl + 1, tl + 1);
+  const vg = x.createRadialGradient(w * .5, h * .5, h * .1, w * .5, h * .5, w * .6); vg.addColorStop(0, 'rgba(255,250,235,.28)'); vg.addColorStop(1, 'rgba(30,24,12,.22)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+  const list = S.items.map((o, i) => [o, i, inView(S, i)]).filter(q => q[2] !== null);
+  for (const [o, , d] of list) {
+    const a = (o.a) * Math.PI / 180; x.save(); x.translate(w / 2 + d * k, h / 2 - o.y * k); x.rotate(-(a - Math.PI / 2));
+    if (o.t === 's') {
+      const L = SL * k, W2 = .84 * k; x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(-W2 * .4 + 3, -L / 2 + 3, W2 * .9, L);
+      const g = x.createLinearGradient(-W2 / 2, 0, W2 / 2, 0); g.addColorStop(0, '#6d4f1b'); g.addColorStop(.45, '#e6c778'); g.addColorStop(1, '#76561f'); x.fillStyle = g;
+      x.beginPath(); x.moveTo(-W2, -L / 2); x.lineTo(W2, -L / 2); x.lineTo(W2 * .42, -L / 2 + 1.0 * k); x.lineTo(W2 * .42, L / 2 - .7 * k); x.lineTo(0, L / 2); x.lineTo(-W2 * .42, L / 2 - .7 * k); x.lineTo(-W2 * .42, -L / 2 + 1.0 * k); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(60,40,8,.75)'; x.lineWidth = Math.max(1, .1 * k); for (let q = -.75; q < SL / 2 - .75; q += .36) { x.beginPath(); x.moveTo(-W2 * .5, q * k); x.lineTo(W2 * .5, (q + .18) * k); x.stroke(); }
+    } else { const L = CL * k, W2 = 1.5 * k; x.fillStyle = 'rgba(0,0,0,.24)'; x.fillRect(-W2 / 2 + 3, -L / 2 + 3, W2, L); const g = x.createLinearGradient(-W2 / 2, 0, W2 / 2, 0); g.addColorStop(0, '#b3951d'); g.addColorStop(.4, '#efdb5e'); g.addColorStop(1, '#a58815'); x.fillStyle = g; x.beginPath(); if (x.roundRect) x.roundRect(-W2 / 2, -L / 2, W2, L, 3); else x.rect(-W2 / 2, -L / 2, W2, L); x.fill(); }
+    x.restore();
+  }
+  const fs = Math.round(w * .042); x.font = `700 ${fs}px "Roboto Mono",monospace`; x.textBaseline = 'middle';
+  if (st >= 2) for (const [o, i, d] of list) {
+    const [a, b] = hw(o), px = w / 2 + (d - a) * k, py = h / 2 - (o.y + b) * k, bw = 2 * a * k, bh = 2 * b * k, scr = o.t === 's', s = r.st[i];
+    if (!scr && st >= 3) { x.setLineDash([7, 6]); x.strokeStyle = 'rgba(50,54,58,.75)'; } else { x.setLineDash([]); x.strokeStyle = scr ? YEL : '#e9edf0'; }
+    x.lineWidth = Math.max(2, w * .007); if (S.lowbox) { x.strokeStyle = S.lowbox(S) ? RED : YEL; x.setLineDash(S.lowbox(S) ? [8, 6] : []); }
+    x.strokeRect(px, py, bw, bh); x.setLineDash([]);
+    const tag = S.lowbox ? '' : !scr ? (st >= 3 ? '' : `other ${o.conf}%`) : st >= 4 ? (s.beep ? `#${o.n} ✓` : `#${o.n} ${Math.min(s.n, 3)}/3`) : `screw ${o.conf}%`;
+    if (tag) { const tw2 = x.measureText(tag).width + fs * .7, ty = py - fs * 1.35 < 0 ? py + bh : py - fs * 1.35, tx = clamp(px, 0, w - tw2); x.fillStyle = scr ? YEL : '#e9edf0'; x.fillRect(tx, ty, tw2, fs * 1.35); x.fillStyle = INK; x.textAlign = 'left'; x.fillText(tag, tx + fs * .35, ty + fs * .72); }
+  }
+  if (S.margin && st >= 4) { x.setLineDash([5, 6]); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.5; x.strokeRect(w * .05, h * .05, w * .9, h * .9); x.setLineDash([]); }
+  if (r.flash > 0 && st >= 5) { x.strokeStyle = YEL; x.globalAlpha = r.flash / .45; x.lineWidth = w * .035; x.strokeRect(0, 0, w, h); x.globalAlpha = 1; }
+  x.restore();
+}
+function drawTablet(S) {
+  const x = S.tcv.getContext('2d'), F = s => `900 ${s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;
+  x.fillStyle = '#2E3133'; x.fillRect(0, 0, 640, 440); x.fillStyle = '#F4F3EE'; x.font = F(38); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillText('巡檢螺絲車', 22, 38);
+  x.save(); x.translate(22, 72); drawCam(x, 420, 236, S); x.restore();
+  const n = S.params.stage >= 5 ? S.run.count : 0;
+  x.strokeStyle = YEL; x.lineWidth = 4; x.strokeRect(462, 74, 156, 112); x.fillStyle = YEL; x.font = '700 82px "Roboto Mono",monospace'; x.textAlign = 'left'; x.fillText(String(n), 482, 136); x.fillStyle = '#F4F3EE'; x.font = '700 34px "Roboto Mono",monospace'; x.fillText('/ 6', 548, 150);
+  x.font = '700 17px "Noto Sans TC","Microsoft JhengHei",sans-serif'; x.fillStyle = '#BFC2C0'; x.fillText('逼聲次數', 464, 210);
+  for (let i = 0; i < 6; i++) { const X = 22 + i * 101; x.strokeStyle = i < n ? YEL : '#63686c'; x.lineWidth = i < n ? 3 : 1.5; x.setLineDash(i < n ? [] : [6, 5]); x.strokeRect(X, 330, 91, 84); x.setLineDash([]); if (i < n) { x.fillStyle = '#b9ad97'; x.fillRect(X + 2, 332, 87, 80); x.save(); x.translate(X + 45, 372); x.rotate(.12 * (i - 2)); x.fillStyle = '#7c5c22'; x.fillRect(-3, -20, 6, 40); x.fillRect(-8, -22, 16, 5); x.restore(); x.strokeStyle = YEL; x.strokeRect(X + 30, 346, 30, 52); } x.fillStyle = i < n ? INK : '#8b9094'; x.font = '700 18px "Roboto Mono",monospace'; x.textAlign = 'left'; x.fillText(String(i + 1), X + 8, 347); }
+  S.ttx.needsUpdate = true;
+}
+const CAMV = (extra = '') => `<div class="camrow"><canvas id="camv" width="512" height="288"></canvas><div class="cs"><div class="cb"><b id="cn">0</b><span>/ 6 聲</span></div><div class="cl" id="cst"></div><div class="cg" id="clog"></div>${extra}</div></div>`;
+const STG = ['', '鏡頭拍到的畫面', '分成 screw 和 other', '粉筆不算，只留螺絲', '同一顆累計張數（放慢）', '逼聲＋存圖'];
+
+const SCENES = {};
+SCENES.runway = (o = {}) => ({
+  params: { go: 1, stage: 5, cone: 1, dim: 0, tab: 1, seek: '', rule: 'track', all: 0, ang: 90 },
+  discrete: ['go', 'stage', 'seek', 'rule'],
+  controls: o.controls,
+  labels: {
+    cam: { p: 'cam', at: [-2.4, -.4, CAMZ + 1], dx: -46, dy: -40, t: 'USB 相機（Brio 105）', s: '架在車側，往下拍' },
+    h30: { p: 'dim', at: S => [-(S.vw / U / 2) - 1.5, 0, 7.5], dx: -26, dy: 30, t: '離地約 30 cm' },
+    car: { p: 'car', at: [-5.4, 4.6, .6], dx: 14, dy: 58, t: '遙控車', s: '規則：每秒約 10 cm' },
+    tab: { p: 'tablet', at: [0, 1.2, 12.2], dx: 26, dy: -40, t: 'iPad 開網頁版', s: '比賽用的版本' },
+    view: { p: 'cone', at: S => [-S.vw / U / 2, -S.vw / U / 2 * 9 / 16, 0], dx: 16, dy: 40, t: '鏡頭看到的範圍', hot: 1 },
+    scr: { p: 'items', at: S => [(S.items[0].x - S.run.x) / U, S.items[0].y / U, .8], dx: 26, dy: 62, t: '螺絲 6 顆', hot: 1 },
+    chk: { p: 'items', at: S => [(S.items[1].x - S.run.x) / U, S.items[1].y / U, .8], dx: 40, dy: 52, t: '粉筆 4 支' }
+  },
+  build(S) {
+    S.items = o.solo ? soloItem() : o.pair ? pairItems() : runItems(); S.vw = o.vw || 32; S.speed = o.speed; S.x0 = o.x0; S.tail = o.tail; S.base0 = o.base0; S.margin = o.margin; S.lowbox = o.lowbox; S.fdt = o.fdt;
+    buildFloor(S); buildItems(S); buildCar(S); runReset(S, o.solo ? 0 : o.x0 ?? -26); S.tt = 9;
+  },
+  onParam(S, k, v) { if (k === 'seek' && v !== '') runReset(S, parseFloat(v)); if (k === 'rule') runReset(S, S.x0 ?? -26); },
+  update(S, dt) {
+    const pr = S.params, P = S.parts;
+    if (o.solo) { const it = S.items[0]; it.a = pr.ang; S.itemG[0].rot.rotation.z = (it.a - 90) * Math.PI / 180; if (S.fa !== it.a) { S.fa = it.a; S.itemG[0].fr.geometry.dispose(); S.itemG[0].fr.geometry = frameGeo(it); } if (S.lowbox) S.itemG[0].fr.material.color.set(S.lowbox(S) ? RED : '#ffcf00'); }
+    else if (pr.go) runStep(S, dt);
+    P.cone.alpha = pr.cone; P.dim.alpha = pr.dim; P.tablet.alpha = P.cable.alpha = pr.tab;
+    const r = S.run; S.floorT.offset.x = (r.x / TILE) % 1;
+    for (const w of S.wheels) w.rotation.y = r.x / U / 2.1;
+    S.items.forEach((it, i) => {
+      const g = S.itemG[i], d = (it.x - r.x) / U; g.g.position.set(d, it.y / U, 0); g.rot.scale.setScalar(1 + pr.all * .9); g.g.visible = Math.abs(d) < 175;
+      const v = inView(S, i) !== null && P.items.vis > .5, scr = it.t === 's';
+      g.fr.visible = o.solo ? true : (v && pr.stage >= 2 && (scr || pr.stage === 2));
+      if (g.sp) g.sp.visible = !o.solo && r.st[i].beep && pr.stage >= 5;
+      if (g.ringT < 1.2) { g.ringT += dt; const e = g.ringT / 1.2; g.ring.scale.setScalar(1 + 6.5 * e); g.ring.material.opacity = Math.max(0, 1 - e); g.ring.visible = pr.stage >= 5; } else g.ring.visible = false;
+    });
+    const sk = r.x.toFixed(2) + '|' + pr.all.toFixed(2) + '|' + (o.solo ? pr.ang.toFixed(1) : ''); if (S.shk !== sk) { S.shk = sk; SH.dirty = true; }
+    S.tt += dt; if (S.tt > .066 && !FAST) {
+      S.tt = 0; if (pr.tab > .1) drawTablet(S);
+      const c = $('camv'); if (c) {
+        drawCam(c.getContext('2d'), c.width, c.height, S); const n = $('cn'), nc = !(pr.stage >= 5 || o.pair); if (n) { n.textContent = r.count; n.closest('.cs').classList.toggle('nc', nc); }
+        const cs = $('cst'); if (cs) cs.textContent = o.pair ? (pr.rule === 'blank' ? '畫面空白 0.5 秒才解鎖' : '追蹤每一顆（放慢）') : STG[pr.stage];
+        const lg = $('clog'); if (lg) lg.textContent = pr.stage >= 5 || o.pair ? r.log : '';
+      }
+      if (o.tick) o.tick(S);
+    }
+  }
+});
+
+/* =====================================================================
+   投影片內容：文字、數字照已繳交的 14 頁簡報與全組講稿
+   ===================================================================== */
+const pt = (s, b, t, on) => `<div class="pt" data-s="${s}"${on !== undefined ? ` data-on="${on}"` : ''}><b>${b}</b>${t ? `<span>${t}</span>` : ''}</div>`;
+const im = (k, alt, cls = '', st = '') => `<img src="${IMG[k]}" alt="${alt}" data-zoom="${k}" class="${cls}" style="${st}">`;
+const st4 = (n, t, s, on) => `<div class="stt" data-s="${s}"${on !== undefined ? ` data-on="${on}"` : ''}><b>${n}</b><span>${t}</span></div>`;
+const CAM = {
+  main: { cam: [13, -44, 25], tgt: [-1.5, 3, 6.5] },
+  low: { cam: [-17, -38, 15], tgt: [0, 2, 7.5] },
+  all: { cam: [-53, -27, 23], tgt: [6, -.5, 5.6] },
+  cover: { cam: [9, -58, 29], tgt: [-4.5, 5, 6.8] },
+  item: { cam: [6, -23, 16], tgt: [0, .5, 3.6] },
+  tab: { cam: [-4, -37, 20], tgt: [-8.5, 8, 7.4] },
+  top: { cam: [.5, -21, 31], tgt: [.5, .5, 1.5] },
+};
+const QR_SITE = `<svg viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="網站 QR code"><path fill="#24272A" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM22 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM31 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM32 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM28 29h1v1h-1zM31 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM28 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z"/></svg>`;
+const MEM = [['龔孟謙', '組長｜程式、報告'], ['林旻燕', '副組長｜標註、報告'], ['周大凱', '取像、測試'], ['劉榮邦', '程式、測試'], ['余舒云', '標註、報告'], ['黃梓祐', '取像、標註'], ['林怡萱', '標註、測試'], ['鄭楷諺', '取像、測試']];
+const SND = { type: 'tog', get: () => SNDON, set: setSnd, on: '逼聲：開', off: '逼聲：關' };
+
+/* ---------- 圖表（SVG，數字直接標在圖上） ---------- */
+const cx = { t: (x, y, s, c = 'xa', a = 'middle') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`, l: (x1, y1, x2, y2, st = '#dcdad3', w = 1, d = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${st}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''}/>` };
+function yAxis(x0, x1, y0, y1, max, step, u = '%') { let s = ''; for (let v = 0; v <= max; v += step) { const y = y0 - (y0 - y1) * v / max; s += cx.l(x0, y, x1, y, v ? '#e4e2db' : '#8b9094', v ? 1 : 1.5) + cx.t(x0 - 12, y + 6, v + u, 'xa', 'end'); } return s; }
+const CH_ACC = (() => {
+  const X0 = 76, X1 = 850, Y0 = 440, Y1 = 40, H2 = v => (Y0 - Y1) * v / 100, W2 = 130, bar = (x, v, c, s, t) => `<g data-s="${s}"><rect x="${x}" y="${Y0 - H2(v)}" width="${W2}" height="${H2(v)}" fill="${c}"/>${cx.t(x + W2 / 2, Y0 - H2(v) - 12, t, 'xv')}</g>`;
+  return `<svg viewBox="0 0 870 500" class="chart" role="img" aria-label="精準度：老師的模型 48.7%，我們 98.1%；召回率：36.5% 與 100%">${yAxis(X0, X1, Y0, Y1, 100, 20)}`
+    + bar(150, 48.7, '#A3A8AC', 3, '48.7%') + bar(292, 98.1, YEL, 2, '98.1%') + bar(530, 36.5, '#A3A8AC', 3, '36.5%') + bar(672, 100, YEL, 2, '100%')
+    + `<g data-s="1">${cx.l(X0, Y0 - H2(80), X1, Y0 - H2(80), RED, 2.5, '10 7')}${cx.t(476, Y0 - H2(80) - 10, '規格 80%', 'xr')}</g>`
+    + cx.t(286, 478, '精準度', 'xl') + cx.t(666, 478, '召回率', 'xl') + '</svg>';
+})();
+const CH_TH = (() => {
+  const T = [.2, .3, .4, .5, .6, .7, .8], P = [96.3, 98.1, 98.1, 98.1, 100, 100, 100], R = [100, 100, 100, 100, 96.2, 76.9, 32.7], X0 = 76, X1 = 850, Y0 = 440, Y1 = 40, x = i => 120 + i * 112, y = v => Y0 - (Y0 - Y1) * v / 100;
+  const ln = (A, c) => `<polyline points="${A.map((v, i) => x(i) + ',' + y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`, dt = (A, c, sq) => A.map((v, i) => sq ? `<rect x="${x(i) - 6}" y="${y(v) - 6}" width="12" height="12" fill="${c}"/>` : `<circle cx="${x(i)}" cy="${y(v)}" r="7" fill="${c}"/>`).join('');
+  return `<svg viewBox="0 0 870 520" class="chart" role="img" aria-label="信心門檻與精準度、召回率">${yAxis(X0, X1, Y0, Y1, 100, 20)}`
+    + `<g data-s="1"><rect x="${x(3) - 46}" y="${Y1 - 22}" width="92" height="${Y0 - Y1 + 22}" fill="${YEL}" opacity=".3"/></g>`
+    + ln(P, '#24272A') + dt(P, '#24272A', 1) + ln(R, OKG) + dt(R, OKG)
+    + cx.t(x(0) + 4, y(96.3) + 34, '精準度 ■', 'xk', 'start') + cx.t(x(5) - 18, y(76.9) + 30, '召回率 ●', 'xg', 'end')
+    + `<g data-s="1">${cx.t(x(3), y(98.1) + 40, '98.1%', 'xk')}${cx.t(x(3), y(98.1) + 68, '100%', 'xg')}</g>`
+    + `<g data-s="2">${cx.t(x(5) + 16, y(76.9) + 2, '76.9%', 'xv s', 'start')}${cx.t(x(6) + 14, y(32.7) + 7, '32.7%', 'xv s', 'start')}</g>`
+    + T.map((t, i) => cx.t(x(i), 472, t.toFixed(1), 'xa')).join('') + cx.t(463, 508, '信心門檻', 'xl2') + '</svg>';
+})();
+const ROT = [['0–15°', 18.8, 19], ['15–30°', 65.6, 66], ['30–45°', 100, 100], ['45–60°', 100, 100], ['60–75°', 100, 100], ['75–90°', 99, 99]];
+const CH_ROT = (() => {
+  const X0 = 70, X1 = 780, Y0 = 268, Y1 = 34, H2 = v => (Y0 - Y1) * v / 100;
+  return `<svg viewBox="0 0 790 344" class="chart" role="img" aria-label="單張抓到螺絲的比例，依角度">${yAxis(X0, X1, Y0, Y1, 100, 50)}`
+    + ROT.map(([t, v, n], i) => { const x = 92 + i * 115; return `<g data-s="${i < 2 ? 2 : 1}"><rect x="${x}" y="${Y0 - H2(v)}" width="78" height="${H2(v)}" fill="${i < 2 ? RED : '#3A3E41'}"/>${cx.t(x + 39, Y0 - H2(v) - 9, n + '%', 'xv s')}</g>${cx.t(x + 39, 294, t, 'xa')}`; }).join('')
+    + cx.t(425, 330, '螺絲和水平的夾角（0° 是橫躺）', 'xl2') + '</svg>';
+})();
+const CH_FPS = (() => {
+  const X0 = 66, X1 = 850, Y0 = 430, Y1 = 40, H2 = v => (Y0 - Y1) * v / 25, B = [['iPad', '沒錄螢幕', 22.6, YEL, 1], ['iPad', '同時錄螢幕（正式比賽）', 20.2, YEL, 2], ['筆電', '暗處', 17.5, '#A3A8AC', 3]];
+  return `<svg viewBox="0 0 870 510" class="chart" role="img" aria-label="每秒處理張數：iPad 22.6、20.2，筆電暗處 17.5，規格 20">${yAxis(X0, X1, Y0, Y1, 25, 5, '')}`
+    + B.map(([a, b, v, c, s], i) => { const x = 116 + i * 258; return `<g data-s="${s}"><rect x="${x}" y="${Y0 - H2(v)}" width="160" height="${H2(v)}" fill="${c}"/>${cx.t(x + 80, 214, v.toFixed(1), 'xv b')}</g>${cx.t(x + 80, 464, a, 'xl')}${cx.t(x + 80, 494, b, 'xl2')}`; }).join('')
+    + cx.l(X0, Y0 - H2(20), X1, Y0 - H2(20), RED, 3, '12 8') + cx.t(X1, Y0 - H2(20) + 28, '規格 20', 'xr', 'end') + '</svg>';
+})();
+/* 第 4 頁：9 張真的訓練畫面，框的座標來自標註檔 */
+const LABBOX = [["s", 207, 121, 32, 70], ["o", 768, 159, 188, 41], ["s", 1595, 115, 57, 61], ["o", 280, 573, 139, 25], ["s", 998, 501, 46, 66], ["o", 1480, 533, 152, 48], ["s", 320, 853, 55, 60], ["o", 1029, 810, 58, 153], ["s", 1688, 899, 48, 63]];
+const LABSVG = (() => { const rc = (t, s, c) => `<g data-s="${s}">${LABBOX.filter(b => b[0] === t).map(([, x, y, w, h]) => `<rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" fill="none" stroke="${INK}" stroke-width="15"/><rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" fill="none" stroke="${c}" stroke-width="8"/>`).join('')}</g>`;
+  const ok = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const x = (i % 3) * 644 + 632 - 82, y = Math.floor(i / 3) * 364 + 18; return `<rect x="${x}" y="${y}" width="64" height="64" fill="${INK}"/><path d="M${x + 15} ${y + 33}l12 13 23-27" fill="none" stroke="${YEL}" stroke-width="8"/>`; }).join('');
+  return `<svg viewBox="0 0 1920 1080" aria-hidden="true">${rc('s', 1, YEL)}${rc('o', 2, '#ffffff')}<g data-s="3">${ok}</g></svg>`; })();
+/* 第 7 頁：存圖上原本的框太細，照同一個位置加粗 */
+const BEEPBOX = {"std_1": [486, 194, 539, 301], "std_2": [834, 193, 913, 288], "std_3": [836, 230, 910, 329], "std_4": [826, 213, 910, 303], "std_5": [849, 274, 912, 369], "std_6": [817, 327, 911, 419], "tilt_1": [842, 252, 912, 348], "tilt_2": [804, 233, 909, 305], "tilt_3": [847, 276, 911, 389], "tilt_4": [844, 102, 912, 199], "tilt_5": [818, 319, 913, 393], "tilt_6": [834, 320, 912, 416]};
+const thumb = (f, i, t) => { const [x0, y0, x1, y1] = BEEPBOX[f + i], P = v => v.toFixed(2) + '%'; return `<div class="th"><div class="tw">${im(f + i, `第 ${i} 聲的存圖`)}<i style="left:calc(${P(x0 / 9.6)} - 6px);top:calc(${P(y0 / 5.4)} - 6px);width:calc(${P((x1 - x0) / 9.6)} + 12px);height:calc(${P((y1 - y0) / 5.4)} + 12px)"></i></div><span><b>${i}</b>${t} 秒</span></div>`; };
+const T1 = ['0.1', '62.0', '69.6', '77.2', '85.3', '92.5'], T2 = ['2.6', '52.4', '59.6', '67.5', '75.2', '81.1'];
+const FL = (n, b, t) => `<div class="fr" data-s="${n - 1}" data-on="${n - 1}"><i>${n}</i><b>${b}</b><span>${t}</span></div>`;
+const rate = S => ROT[clamp(Math.floor(S.params.ang / 15), 0, 5)];
+
+/* 第 11 頁：12/15 那趟的 10 個物體。順序看比賽錄影，時間和信心看比賽存下的 CSV */
+const RUN = [['14.8', '0.80'], 0, ['29.2', '0.82'], ['36.6', '0.82'], ['43.9', '0.84'], 0, ['57.6', '0.86'], 0, ['72.2', '0.83'], 0];
+const RUNSVG = (() => {
+  let n = 0; const X = i => 58 + i * 100;
+  return `<svg viewBox="0 0 1016 462" role="img" aria-label="比賽時經過的 10 個物體：螺、粉、螺、螺、螺、粉、螺、粉、螺、粉；6 顆螺絲各逼一聲"><text x="0" y="28" class="rt">跑道上的 10 個物體</text><text x="1016" y="28" class="rs" text-anchor="end">順序照比賽錄影</text>
+  <rect x="0" y="106" width="1016" height="206" rx="8" fill="#cbbfa8"/><path d="M0 293h1016" stroke="#a89b82" stroke-width="3"/>`
+    + RUN.map((q, i) => { const x = X(i); return q
+      ? `<g transform="translate(${x} 209) rotate(${[6, 0, -8, 4, -5, 0, 7, 0, -4, 0][i]})"><path d="M-13-37h26l-8 14v44l-5 14-5-14v-44z" fill="#8a6526" stroke="#4d3810" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6-14l12 4M-6-4l12 4M-6 6l12 4M-6 16l12 4" stroke="#e6c778" stroke-width="2.5"/></g>`
+      : `<rect x="${x - 12}" y="141" width="24" height="136" rx="6" fill="#e6cd3f" stroke="#a58815" stroke-width="2.5" transform="rotate(${[0, 4, 0, 0, 0, -6, 0, 5, 0, -14][i]} ${x} 209)"/>`; }).join('')
+    + `<g data-s="1">` + RUN.map((q, i) => { const x = X(i); return q
+      ? `<rect x="${x - 30}" y="157" width="60" height="104" fill="none" stroke="${INK}" stroke-width="9"/><rect x="${x - 30}" y="157" width="60" height="104" fill="none" stroke="${YEL}" stroke-width="5"/><rect x="${x - 23}" y="52" width="46" height="46" fill="${INK}" stroke="${YEL}" stroke-width="4"/><text x="${x}" y="86" class="rn">${++n}</text><text x="${x}" y="350" class="rv">${q[0]} 秒</text><text x="${x}" y="384" class="rs" text-anchor="middle">${q[1]}</text>`
+      : `<text x="${x}" y="350" class="rs" text-anchor="middle">沒逼</text>`; }).join('') + `<text x="0" y="440" class="rs">時間是開鏡頭後的秒數，下面是信心</text></g></svg>`;
+})();
+
+const DECK = {
+  title: '巡檢螺絲車｜期末專題互動簡報',
+  stations: ['封面', '任務', '系統流程', '訓練與驗收', '計數與排練', '門檻與方向', '速度與比賽', '網站與結論'],
+  slides: [
+
+/* ---------- 1 封面 ---------- */
+{ kind: 'cover', scene: 'runway', st: 0, noSay: true, noTag: true,
+  content: `<div class="cv"><div class="cv-k">工業影像檢測與分析｜期末專題報告</div>
+  <h1>巡檢螺絲車</h1><div class="s">YOLO 即時找螺絲，看到一顆逼一聲</div>
+  <div class="cvm"><b>四智四丙　第 2 組</b><p>組長 龔孟謙　副組長 林旻燕</p><p>周大凱　劉榮邦　余舒云</p><p>黃梓祐　林怡萱　鄭楷諺</p></div></div>`,
+  steps: [{ set: { seek: '70' }, ...CAM.cover }] },
+
+/* ---------- 2 任務 ---------- */
+{ st: 1, sg: 'A', kick: '任務', title: '只對螺絲逼聲，全程剛好 6 聲', scene: 'runway', sopt: { controls: [SND] },
+  content: pt(0, '跑道上：6 顆螺絲、4 支粉筆', '間隔約 30 cm，車子直線開過去', '0') + pt(1, '相機架在車側，往下拍', 'Brio 105，離地約 30 cm；車速約每秒 10 cm', '1')
+    + pt(2, '看到螺絲逼一聲，粉筆不能逼', '同一顆只能逼一次', '2') + pt(3, '每一聲存一張圖', '圖上有框和時間；框和螺絲重疊 IoU ≥ 0.5 才算對', '3')
+    + `<div class="score" data-s="4"><div><b>60 分</b><span>6 聲裡 5 聲是螺絲</span></div><div><b>+30</b><span>6 聲全對</span></div><div><b>+10</b><span>自動不重複＋自動存圖</span></div></div>`,
+  param: CAMV(),
+  steps: [
+    { set: { go: 0, seek: '10', cone: 0, tab: 0, stage: 1, all: 1 }, ...CAM.all, lab: ['scr', 'chk', 'car'] },
+    { set: { go: 0, seek: '89', dim: 1, stage: 1, tab: 0 }, ...CAM.low, lab: ['cam', 'h30', 'view'] },
+    { set: { seek: '12', tab: 0 }, ...CAM.item },
+    { set: { seek: '100' }, ...CAM.tab, lab: ['tab'] },
+    { set: { seek: '132' }, ...CAM.main },
+  ] },
+
+/* ---------- 3 系統流程 ---------- */
+{ st: 2, sg: 'B', kick: '系統流程', title: '從相機畫面到逼聲', scene: 'runway', sopt: { speed: 11, controls: [SND] },
+  content: `<div class="frs">${FL(1, '取像', '相機往下拍；iPad 1280×720')}${FL(2, '偵測', 'YOLOv8n 分成 screw 和 other（粉筆）')}${FL(3, '篩選', '只留信心 0.5 以上的 screw')}${FL(4, '追蹤', '最近的框是同一顆，同一顆只算一次')}${FL(5, '回報', '逼聲、存圖，寫一行 CSV')}</div>
+  <div class="ver" data-s="5"><div class="y"><b>網頁版（比賽用）</b><span>iPad 接車上的相機，開網頁就能跑</span></div><div><b>Python 版（備案）</b><span>筆電接相機；同一個模型、同一套規則</span></div></div>`,
+  param: CAMV(),
+  steps: [
+    { set: { stage: 1, seek: '14', tab: 0 }, ...CAM.item, lab: ['view'] },
+    { set: { stage: 2, seek: '27', tab: 0 }, ...CAM.item },
+    { set: { stage: 3, seek: '46', tab: 0 }, ...CAM.item },
+    { set: { stage: 4, seek: '66', tab: 0 }, ...CAM.item },
+    { set: { stage: 5, seek: '98' }, ...CAM.main },
+    { set: { stage: 5, seek: '132' }, ...CAM.tab, lab: ['tab'] },
+  ] },
+
+/* ---------- 4 訓練 ---------- */
+{ st: 3, sg: 'C', kick: '訓練資料', title: '全部來自跑道實拍影片',
+  content: `<div class="row grow" style="gap:40px"><div class="col" style="flex:0 0 900px;gap:14px"><div class="ph lab" style="height:506px">${im('labels', '訓練用的實拍畫面（9 張範例）')}${LABSVG}</div>
+   <div class="tri"><div data-s="1" data-on="1"><i>1</i>screw.pt 先框螺絲</div><div data-s="2" data-on="2"><i class="w">2</i>模板追蹤補粉筆框</div><div data-s="3" data-on="3"><i>3</i>逐張用眼睛檢查</div></div></div>
+   <div class="col sts five">${st4('106 秒', '跑道實拍影片，每秒抽 3 張', 0)}${st4('242 張', '檢查後留下的訓練畫面', 3)}${st4('156／87', '螺絲框／粉筆框', 3)}${st4('2 類', 'screw、other（粉筆）', 4)}${st4('60 回合', '從老師的 screw.pt 接著訓練，影像大小 320', 4)}</div></div>`,
+  steps: [
+    {}, {}, {},
+    {}, {}] },
+
+/* ---------- 5 驗收 ---------- */
+{ st: 3, sg: 'D', kick: '驗收', title: '分得出螺絲和粉筆',
+  content: `<div class="row grow" style="gap:44px"><div class="col" style="flex:0 0 900px;gap:8px"><div class="cht">70 張沒看過的畫面，IoU 0.5 以上才算對<span class="lgd"><i style="background:#A3A8AC"></i>老師的 screw.pt<i style="background:#F6C700"></i>我們的模型</span></div>${CH_ACC}</div>
+   <div class="col" style="gap:18px"><div class="defs"><div data-s="0"><b>考題</b>訓練時沒看過的 2 顆螺絲和直放粉筆</div><div data-s="1"><b>精準度</b>框出來的有多少是對的</div><div data-s="1"><b>召回率</b>該找到的有多少被找到</div></div>
+   <div class="big" data-s="4"><h4>粉筆被當成螺絲</h4><div class="arr"><s>20</s><i>→</i><b>0</b><em>次</em></div><p>把粉筆標成 other 一起訓練，就沒有再認錯</p></div>
+   </div></div>`,
+  steps: [{}, {}, {}, {}, {}] },
+
+/* ---------- 6 不重複計數 ---------- */
+{ st: 4, sg: 'E', kick: '不重複計數', title: '追蹤每一顆螺絲', scene: 'runway', params: { tab: 0 },
+  sopt: { pair: true, x0: 4, tail: 22, base0: 4, speed: 9, fdt: .3, margin: true, controls: [{ type: 'seg', key: 'rule', opts: [['track', '追蹤'], ['blank', '空白 0.5 秒解鎖']] }, SND] },
+  content: `<div class="top6"><div class="one only" data-on="0"><span>同一顆螺絲會出現在很多張畫面裡</span><b>只能逼 <em>1</em> 聲</b></div>
+   <div class="two6 only" data-on="1-5"><div class="ph">${im('two', '兩顆螺絲同時在畫面裡')}</div><div class="q1"><b>第 5 顆還沒離開，<br>第 6 顆就進來了</b><span>等畫面空白 0.5 秒才解鎖，<br>第 6 顆會漏算</span></div></div></div>
+   <div class="rules"><div data-s="2" data-on="2"><i>1</i><p>前後張<b>最近的框</b><br>當成同一顆</p></div><div data-s="3" data-on="3"><i>2</i><p>連續看到 <b>3 張</b>才逼</p></div><div data-s="4" data-on="4"><i>3</i><p>框要離畫面邊緣 <b>5%</b> 以上</p></div><div data-s="5" data-on="5"><i>4</i><p>兩聲至少隔 <b>0.8 秒</b><br>2 秒內原地重現不重算</p></div></div>`,
+  param: CAMV(),
+  steps: [
+    { set: { stage: 5, seek: '4' }, ...CAM.top },
+    { set: { stage: 5, rule: 'blank', seek: '4.0' }, ...CAM.top },
+    { set: { stage: 5, seek: '4' }, ...CAM.top }, { ...CAM.top }, { ...CAM.top },
+    { ...CAM.top }] },
+
+/* ---------- 7 影片排練 ---------- */
+{ st: 4, sg: 'F', kick: '影片排練', title: '兩支影片都剛好 6 聲，6 聲都是螺絲',
+  content: `<div class="reh"><div data-s="0"><h4><b>標準版</b>最終模型看過這支影片，驗證的是程式流程</h4><div class="ths">${T1.map((t, i) => thumb('std_', i + 1, t)).join('')}</div></div>
+   <div data-s="1"><h4><b>歪斜版</b>鏡頭斜拍，模型從沒看過；信心 0.81～0.89</h4><div class="ths">${T2.map((t, i) => thumb('tilt_', i + 1, t)).join('')}</div></div>
+   <div class="gr" data-s="2"><img src="${IMG.grout_c}" alt="地磚縫被誤認，框都在畫面邊緣" data-zoom="grout"><p><b>最容易認錯的是斜的地磚縫</b>但都貼在畫面邊緣，被「離邊緣 5%」和「連續 3 張」擋掉，沒有逼聲</p></div></div>`,
+  steps: [{}, {}, {}] },
+
+/* ---------- 8 信心門檻 ---------- */
+{ st: 5, sg: 'G', kick: '信心門檻', title: '為什麼選 0.5',
+  content: `<div class="row grow" style="gap:44px"><div class="col" style="flex:0 0 900px;gap:6px"><div class="cht">沒看過的螺絲：門檻越高，漏掉越多</div>${CH_TH}</div>
+   <div class="col" style="gap:16px"><div class="cht" data-s="3">歪斜影片的逼聲數</div><div class="chips">${[['0.3', 7], ['0.4', 7], ['0.5', 6], ['0.6', 6], ['0.7', 6], ['0.8', 6]].map(([t, n]) => `<div data-s="3" class="${n === 7 ? 'bad' : ''}${t === '0.5' ? ' pick' : ''}"><i>${t}</i><b>${n} 聲</b></div>`).join('')}</div>
+   <div class="pt" data-s="3" data-on="3"><b>太低：多逼一聲</b><span>0.3、0.4 會把地磚縫當成螺絲</span></div><div class="pt" data-s="4" data-on="4"><b>0.5 兩邊都有餘裕</b><span>寫在規劃書裡，比賽當天沒有改</span></div></div></div>`,
+  steps: [{}, {}, {}, {}, {}] },
+
+/* ---------- 9 螺絲方向 ---------- */
+{ st: 5, sg: 'H', kick: '螺絲方向', title: '橫躺時單張常漏，整支影片仍 6 聲', scene: 'runway',
+  sopt: { solo: true, vw: 22, lowbox: S => rate(S)[1] < 90, controls: [[7, '橫躺'], [22, '22°'], [45, '45°'], [83, '直放']].map(([v, t]) => ({ type: 'btn', label: t, fn: S => setParam(S, 'ang', v) })) },
+  content: `<div class="cht">單張抓到螺絲的比例（12 顆轉角度＋鏡像，576 張）</div>${CH_ROT}
+   <div class="two2"><div data-s="3" data-on="3"><b class="n">4／4 次</b><span>兩支影片，原本、轉 90° 各跑一次，<br>都剛好 6 聲</span></div><div class="lim2" data-s="4" data-on="4"><b>限制</b><span>這是電腦模擬，<br>不是真的把螺絲橫著放</span></div></div>`,
+  param: `<div class="camrow"><canvas id="camv" width="512" height="288"></canvas><div class="cs"><div class="cl">這個角度，單張抓到</div><div class="cb"><b id="rt">99%</b></div><div class="cl" id="ra"></div></div></div>`,
+  steps: [
+    { set: { ang: 83, tab: 0, go: 0 }, ...CAM.item },
+    { set: { ang: 45, tab: 0, go: 0 }, ...CAM.item },
+    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item },
+    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item },
+    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item }] },
+
+/* ---------- 10 速度 ---------- */
+{ st: 6, sg: 'I', kick: '速度', title: 'iPad 網頁版每秒 20～22 張',
+  content: `<div class="row grow" style="gap:44px"><div class="col" style="flex:0 0 900px;gap:6px"><div class="cht">整條流程每秒處理張數（含等相機）</div>${CH_FPS}</div>
+   <div class="col sts">${st4('每秒 20 張', '規格，包含等相機送畫面的時間', 0)}${st4('19.2～22.2 張', '正式比賽每一聲當下的速度', 2)}${st4('36.8 張', '筆電只算判斷，不含等相機', 3)}<div class="pt" data-s="4" data-on="4"><b>比賽用 iPad，筆電當備案</b><span>暗處相機會拉長曝光、少送畫面</span></div></div></div>`,
+  steps: [{}, {}, {}, {}, {}] },
+
+/* ---------- 11 正式比賽 ---------- */
+{ st: 6, sg: 'J', kick: '正式比賽 12/15', title: '剛好 6 聲，6 聲都是螺絲',
+  content: `<div class="row grow" style="gap:28px"><div class="ph" style="flex:0 0 408px">${im('car', '比賽車，相機架在車側往下拍', 'cov')}</div><div class="col" style="gap:20px"><div class="run only" data-on="0-1">${RUNSVG}</div><div class="ph only" data-on="2" style="height:462px">${im('sheet', '6 聲的存圖總表')}</div>
+   <div class="tiles"><div data-s="1" class="k"><b>6／6</b><span>逼聲都是螺絲</span></div><div data-s="1"><b>0 聲</b><span>4 支粉筆都沒逼</span></div><div data-s="1"><b>0.80～0.86</b><span>6 聲的信心</span></div><div data-s="1"><b>20.2 張</b><span>平均每秒處理</span></div></div></div></div>`,
+  steps: [{}, {}, {}] },
+
+/* ---------- 12 網頁版 ---------- */
+{ st: 7, sg: 'K', kick: '網頁版', title: '打開網址就能用',
+  content: `<div class="row grow" style="gap:40px"><div class="col" style="flex:0 0 900px;gap:12px"><div class="ph" style="height:594px">${im('poster', '正式比賽時 iPad 的畫面')}<em class="cp" style="left:24.5%;top:49%">黃框：螺絲</em><em class="cp r" style="right:32%;top:31%">逼聲次數</em><em class="cp" style="left:25%;top:87%">每一聲的存圖</em></div></div>
+   <div class="col" style="gap:14px"><div class="fn"><div data-s="1" data-on="1"><i>1</i>播放實拍影片，看逼聲</div><div data-s="2" data-on="2"><i>2</i>開鏡頭，即時偵測</div><div data-s="3" data-on="3"><i>3</i>點開存圖，看時間和信心</div><div data-s="4" data-on="4"><i>4</i>結束後，下載總表圖</div></div>
+   <div class="qrb" data-s="5"><div class="qr">${QR_SITE}</div><p><b>手機掃描，一起玩</b>影片和鏡頭畫面不會上傳</p></div></div></div>`,
+  steps: [{}, {}, {}, {}, {}, {}] },
+
+/* ---------- 13 結論 ---------- */
+{ st: 7, sg: 'L', kick: '結論', title: '認得出、數得準、跑得動', scene: 'runway', sopt: { controls: [SND] },
+  content: `<div class="cc"><div data-s="0" data-on="0"><b>0 次</b><p>驗收時粉筆被當成螺絲<small>老師的 screw.pt 是 20 次</small></p></div><div data-s="1" data-on="1"><b>6／6</b><p>正式比賽 6 聲全是螺絲<small>兩支影片也都剛好 6 聲</small></p></div><div data-s="2" data-on="2"><b>20～22</b><p>iPad 每秒處理張數<small>規格是每秒 20 張以上</small></p></div></div>
+   <div class="nx2" data-s="3"><h4>還可以改進</h4><p><i>1</i>實際量車速，讓存圖上的距離更準</p><p><i>2</i>補拍橫躺的螺絲和斜的地磚縫，再訓練</p></div>`,
+  param: CAMV(),
+  steps: [{ set: { seek: '46', tab: 0 }, ...CAM.item }, { set: { seek: '236' }, ...CAM.main }, { set: { seek: '252' }, ...CAM.tab, lab: ['tab'] }, { set: { seek: '282', go: 0 }, ...CAM.main }] },
+
+/* ---------- 14 組員 ---------- */
+{ kind: 'cover', scene: 'runway', st: 7, noSay: true, noTag: true, endt: '組員與分工',
+  content: `<div class="cv end"><div class="cv-k">四智四丙　第 2 組</div><h1>謝謝聆聽</h1><div class="mem">${MEM.map(([n, r]) => `<div><b>${n}</b><span>${r}</span></div>`).join('')}</div>
+   <div class="endrow"><div class="qr">${QR_SITE}</div><div class="qrcap"><b>掃我開網站試玩</b><br>kungmengchien.uk/screw-inspection-car</div></div></div>`,
+  steps: [{ set: { seek: '282', go: 0 }, ...CAM.cover }] },
+] };
+/* 第 9 頁面板的數字跟著角度走 */
+{ const S = DECK.slides[8]; S.sopt.tick = s => { const a = $('rt'), b = $('ra'), r = rate(s); if (a) { a.textContent = r[2] + '%'; a.classList.toggle('low', r[1] < 90); } if (b) b.textContent = `螺絲和水平夾 ${r[0]}`; }; }
+
+const SAY = [["老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。"], ["先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。", "相機架在車側往下拍，我們量到離地大約 30 公分。", "看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。", "每一聲都要存一張有框和時間的圖。", "計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。"], ["我們的系統分成五步。第一步是相機取像。", "第二步用 YOLO 偵測，分成螺絲和粉筆兩類。", "第三步篩選，只留信心 0.5 以上的螺絲。", "第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。", "第五步逼聲、存圖，再寫一行 CSV 紀錄。", "同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。"], ["訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。", "標註分三步：先用老師的 screw.pt 自動框螺絲，", "再用模板追蹤補上粉筆的框，", "最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。", "模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。"], ["為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。", "精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。", "我們的精準度是 98.1%，召回率是 100%。", "老師的 screw.pt 是 48.7% 和 36.5%。", "最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。"], ["同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。", "老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。", "所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；", "連續看到 3 張才逼；", "框要離畫面邊緣 5% 以上；", "兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。"], ["比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。", "下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。", "最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。"], ["左邊的圖是沒看過的螺絲。", "門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。", "門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。", "右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。", "所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。"], ["我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。", "斜的和直的幾乎都抓得到。", "但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。", "不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。", "要說明的是，這是電腦模擬，不是把螺絲真的橫著放。"], ["速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。", "iPad 網頁版沒錄螢幕時，每秒 22.6 張。", "正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。", "筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。", "所以比賽用 iPad，筆電當備案。"], ["12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。", "結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。", "右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。"], ["比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。", "網站可以播放實拍影片看逼聲，", "也可以開鏡頭即時偵測。", "點開存圖，會看到當下的時間和信心；", "結束後，可以下載總表圖。", "影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。"], ["總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。", "第二，正式比賽剛好 6 聲，全部都是螺絲。", "第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。", "還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。"], ["這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。"]];
+const NOTES = [{"slide": 1, "secs": 20, "script": "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。", "head": "", "tail": "", "ps": [[[0, "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。"]]], "qa": [], "memo": ["怎麼講：上台前先確認投影是第 1 頁，全組站好再開口。講完按下一步。"]}, {"slide": 2, "secs": 50, "script": "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。相機架在車側往下拍，我們量到離地大約 30 公分。\n看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。每一聲都要存一張有框和時間的圖。\n計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。\n（交棒）接下來請大凱介紹系統怎麼運作。", "head": "", "tail": "（交棒）接下來請大凱介紹系統怎麼運作。", "ps": [[[0, "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。"], [1, "相機架在車側往下拍，我們量到離地大約 30 公分。"]], [[2, "看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。"], [3, "每一聲都要存一張有框和時間的圖。"]], [[4, "計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。"]]], "qa": [], "memo": ["怎麼講：先講四條規則，再講最下面的計分。「剛好 6 聲」講慢一點，後面每一頁都在回答它。", "操作：想讓大家聽逼聲，按 3D 畫面右下的「逼聲：關」，再按一次關掉。", "規則簡報寫離地約 15 cm，實際車上量到約 30 cm，被問就說是用尺量的。"]}, {"slide": 3, "secs": 50, "script": "（接棒）謝謝孟謙，我是周大凱。\n我們的系統分成五步。第一步是相機取像。第二步用 YOLO 偵測，分成螺絲和粉筆兩類。第三步篩選，只留信心 0.5 以上的螺絲。第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。第五步逼聲、存圖，再寫一行 CSV 紀錄。\n同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。\n（交棒）模型是怎麼訓練的，請梓祐說明。", "head": "（接棒）謝謝孟謙，我是周大凱。", "tail": "（交棒）模型是怎麼訓練的，請梓祐說明。", "ps": [[[0, "我們的系統分成五步。第一步是相機取像。"], [1, "第二步用 YOLO 偵測，分成螺絲和粉筆兩類。"], [2, "第三步篩選，只留信心 0.5 以上的螺絲。"], [3, "第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。"], [4, "第五步逼聲、存圖，再寫一行 CSV 紀錄。"]], [[5, "同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。"]]], "qa": [], "memo": ["怎麼講：五步由上到下，一步一步指；右邊的鏡頭畫面會跟著每一步變。最後指下面兩格，說明比賽用的是網頁版。"]}, {"slide": 4, "secs": 50, "script": "（接棒）謝謝大凱，我是黃梓祐。\n訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。\n標註分三步：先用老師的 screw.pt 自動框螺絲，再用模板追蹤補上粉筆的框，最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。\n模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。\n（交棒）訓練完的效果，請舒云說明。", "head": "（接棒）謝謝大凱，我是黃梓祐。", "tail": "（交棒）訓練完的效果，請舒云說明。", "ps": [[[0, "訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。"]], [[1, "標註分三步：先用老師的 screw.pt 自動框螺絲，"], [2, "再用模板追蹤補上粉筆的框，"], [3, "最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。"]], [[4, "模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。"]]], "qa": [], "memo": ["怎麼講：先指左邊的大圖，說明標註怎麼做。再由上到下講右邊的數字，不用每個都唸。"]}, {"slide": 5, "secs": 50, "script": "（接棒）謝謝梓祐，我是余舒云。\n為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。\n精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。\n我們的精準度是 98.1%，召回率是 100%。老師的 screw.pt 是 48.7% 和 36.5%。\n最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。\n（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "head": "（接棒）謝謝梓祐，我是余舒云。", "tail": "（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "ps": [[[0, "為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。"]], [[1, "精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。"]], [[2, "我們的精準度是 98.1%，召回率是 100%。"], [3, "老師的 screw.pt 是 48.7% 和 36.5%。"]], [[4, "最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。"]]], "qa": [], "memo": ["怎麼講：先用一句話解釋精準度和召回率，再看圖。最後指右邊「20 → 0」，這是本頁重點。", "「53 框對 52」：模型框了 53 個，其中 52 個是對的。「52 顆全框到」是 70 張畫面裡共有 52 個螺絲框，不是 52 顆不同的螺絲。"]}, {"slide": 6, "secs": 50, "script": "（接棒）謝謝舒云，我是劉榮邦。\n同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。\n老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。\n所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；連續看到 3 張才逼；框要離畫面邊緣 5% 以上；兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。", "head": "（接棒）謝謝舒云，我是劉榮邦。", "tail": "", "ps": [[[0, "同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。"]], [[1, "老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。"]], [[2, "所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；"], [3, "連續看到 3 張才逼；"], [4, "框要離畫面邊緣 5% 以上；"], [5, "兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。"]]], "qa": [], "memo": ["怎麼講：先指照片裡的兩個圈，讓大家看到兩顆同時在畫面裡。再依序講下面四條規則。", "操作：3D 畫面右下可以切換「追蹤」和「空白 0.5 秒解鎖」；追蹤會數到 6，空白解鎖只數到 5。"]}, {"slide": 7, "secs": 60, "script": "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。\n上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。\n下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。\n最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。\n（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "head": "", "tail": "（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "ps": [[[0, "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。"]], [[0, "上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。"]], [[1, "下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。"]], [[2, "最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。"]]], "qa": [], "memo": ["怎麼講：上排、下排、最下面，分三段講。「最終模型看過標準版」一定要講，不要省略。", "時間是影片播放的秒數。標準版第 1 聲在 0.1 秒，因為影片一開始螺絲就在畫面裡。"]}, {"slide": 8, "secs": 45, "script": "（接棒）謝謝榮邦，我是林怡萱。\n左邊的圖是沒看過的螺絲。門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。\n右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。\n所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。", "head": "（接棒）謝謝榮邦，我是林怡萱。", "tail": "", "ps": [[[0, "左邊的圖是沒看過的螺絲。"], [1, "門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。"], [2, "門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。"]], [[3, "右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。"]], [[4, "所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。"]]], "qa": [], "memo": ["怎麼講：先講左圖：門檻太高會漏。再講右邊：門檻太低會多逼。"]}, {"slide": 9, "secs": 50, "script": "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。\n斜的和直的幾乎都抓得到。但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。\n不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。\n要說明的是，這是電腦模擬，不是把螺絲真的橫著放。\n（交棒）接下來請楷諺說明速度和正式比賽。", "head": "", "tail": "（交棒）接下來請楷諺說明速度和正式比賽。", "ps": [[[0, "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。"]], [[1, "斜的和直的幾乎都抓得到。"], [2, "但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。"]], [[3, "不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。"]], [[4, "要說明的是，這是電腦模擬，不是把螺絲真的橫著放。"]]], "qa": [], "memo": ["怎麼講：數字最多的一頁，只講兩成、3 張、4 次就好。最後的限制要講：這是電腦模擬。", "操作：3D 畫面右下可以切換螺絲角度，不按也可以。", "19% 是 96 張裡抓到 18 張。4 次＝兩支影片 × 原本和轉 90 度各一次。", "轉 90 度後真正接近橫躺的只有 1 顆（約 3 度），另外兩顆約 16 度，不要說成「每一顆都橫躺過」。"]}, {"slide": 10, "secs": 45, "script": "（接棒）謝謝怡萱，我是鄭楷諺。\n速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。\niPad 網頁版沒錄螢幕時，每秒 22.6 張。正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。\n筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。所以比賽用 iPad，筆電當備案。", "head": "（接棒）謝謝怡萱，我是鄭楷諺。", "tail": "", "ps": [[[0, "速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。"]], [[1, "iPad 網頁版沒錄螢幕時，每秒 22.6 張。"], [2, "正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。"]], [[3, "筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。"], [4, "所以比賽用 iPad，筆電當備案。"]]], "qa": [], "memo": ["怎麼講：先指紅色虛線，說明規格是 20 張。再由左到右比三根長條。", "22.6 張是 12/15 下午另一趟，沒有記錄用的是哪一個相機，不要說成 Brio 105。"]}, {"slide": 11, "secs": 60, "script": "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。\n結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。\n右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。\n（交棒）最後請旻燕介紹我們的網站，並做總結。", "head": "", "tail": "（交棒）最後請旻燕介紹我們的網站，並做總結。", "ps": [[[0, "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。"]], [[1, "結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。"]], [[2, "右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。"]]], "qa": [], "memo": ["怎麼講：全場最重要的結果，講慢一點。先指照片，再指下面四格，最後指右邊的總表圖。", "分數還沒公布的話，只說 6 聲全對，不要自己報分數。", "總表圖上的 dist 是用規則車速算的，見 Q13。"]}, {"slide": 12, "secs": 50, "script": "（接棒）謝謝楷諺，我是林旻燕。\n比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。\n網站可以播放實拍影片看逼聲，也可以開鏡頭即時偵測。點開存圖，會看到當下的時間和信心；結束後，可以下載總表圖。\n影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。", "head": "（接棒）謝謝楷諺，我是林旻燕。", "tail": "", "ps": [[[0, "比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。"]], [[1, "網站可以播放實拍影片看逼聲，"], [2, "也可以開鏡頭即時偵測。"], [3, "點開存圖，會看到當下的時間和信心；"], [4, "結束後，可以下載總表圖。"]], [[5, "影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。"]]], "qa": [], "memo": ["怎麼講：只介紹，不現場操作。講到最後指 QR code，停兩秒讓大家掃。"]}, {"slide": 13, "secs": 50, "script": "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。第二，正式比賽剛好 6 聲，全部都是螺絲。第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。\n還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。", "head": "", "tail": "", "ps": [[[0, "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。"], [1, "第二，正式比賽剛好 6 聲，全部都是螺絲。"], [2, "第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。"]], [[3, "還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。"]]], "qa": [], "memo": ["怎麼講：三張卡片由上到下，各講一句。改進兩點照實講，不用再解釋細節。"]}, {"slide": 14, "secs": 20, "script": "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。", "head": "", "tail": "", "ps": [[[0, "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。"]]], "qa": [], "memo": ["怎麼講：不用逐一唸名字。講完請全組一起鞠躬，由龔孟謙主持提問。"]}];
+const QA = [{"g": "題號和《全組講稿》相同", "q": "為什麼要自己訓練，不直接用老師的 screw.pt？", "a": "老師的模型只學過螺絲，粉筆一樣細長就會認錯。同一批 70 張畫面，它有 20 次把粉筆當成螺絲。我們把粉筆標成 other 一起訓練，變成 0 次。", "tag": 0, "src": "余舒云", "pg": [5]}, {"g": "題號和《全組講稿》相同", "q": "為什麼用 YOLOv8n？影像為什麼縮到 320？", "a": "n 是 YOLOv8 裡最小的版本，算得快，iPad 也跑得動。影像縮小會更快，螺絲在畫面裡夠大，縮到 320 還認得出來。我們沒有和更大的模型做完整比較。", "tag": 1, "src": "劉榮邦", "pg": [3, 4, 10]}, {"g": "題號和《全組講稿》相同", "q": "規則寫離地 15 公分，你們 30 公分，會影響辨識嗎？", "a": "我們比過螺絲在畫面裡的大小。都換算成 1280 像素寬，訓練影片的螺絲長邊約 128 像素，比賽時約 145 像素，差不多大，所以沒有重新訓練。比賽結果也是 6 聲全對。", "tag": 0, "src": "周大凱", "pg": [2, 11]}, {"g": "題號和《全組講稿》相同", "q": "只有 242 張訓練畫面，夠嗎？", "a": "對這條跑道夠用：沒看過的 70 張畫面，精準度 98.1%、召回率 100%，歪斜影片和正式比賽也都剛好 6 聲。但換了地板、光線或螺絲種類，就不保證，要再補資料。", "tag": 0, "src": "黃梓祐", "pg": [4, 5, 7, 11]}, {"g": "題號和《全組講稿》相同", "q": "驗收用的模型和比賽用的模型一樣嗎？", "a": "不一樣。驗收用的模型故意不看最後 2 顆螺絲和直放的粉筆，成績才公平。比賽用的模型是用全部 242 張訓練的。比賽用的模型另外用沒看過的歪斜影片測試，也剛好 6 聲。", "tag": 0, "src": "余舒云", "pg": [5, 7]}, {"g": "題號和《全組講稿》相同", "q": "IoU ≥ 0.5 是什麼意思？", "a": "IoU 是兩個框重疊的面積，除以兩個框合起來的面積。完全重合是 1，沒有重疊是 0。規則要求 0.5 以上，代表框的位置夠準才算對。", "tag": 0, "src": "余舒云", "pg": [2, 5]}, {"g": "題號和《全組講稿》相同", "q": "為什麼不照建議，用畫面空白 0.5 秒來解鎖？", "a": "實拍時第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，第 6 顆會漏算。改成追蹤後，兩支影片和正式比賽都剛好 6 聲。", "tag": 0, "src": "劉榮邦", "pg": [6]}, {"g": "題號和《全組講稿》相同", "q": "車子開快一點，會不會漏掉？", "a": "要連續看到 3 張才逼，每秒 20 張的話大約是 0.15 秒。比賽時每個物體大約 6 秒才通過畫面，所以餘裕很大。車速太快會讓畫面變糊，這部分沒有測過。", "tag": 1, "src": "劉榮邦", "pg": [6, 10, 11]}, {"g": "題號和《全組講稿》相同", "q": "門檻 0.5 是怎麼決定的？可以更低嗎？", "a": "0.4 以下，歪斜影片會被地磚縫多逼一聲。0.7 以上，召回率掉到 76.9%。0.5 兩邊都有餘裕，也寫在規劃書裡，比賽當天沒有改。", "tag": 0, "src": "林怡萱", "pg": [8]}, {"g": "題號和《全組講稿》相同", "q": "螺絲橫著放，真的數得到嗎？", "a": "電腦模擬數得到：把影片整支轉 90 度，還是剛好 6 聲。但單張只有約兩成抓得到，而且沒有用實物橫放測過；比賽時 6 顆在畫面裡都是直的。下一步是補拍橫躺的螺絲再訓練。", "tag": 5, "src": "林怡萱", "pg": [9, 13]}, {"g": "題號和《全組講稿》相同", "q": "20.2 張只比規格多一點，夠穩定嗎？", "a": "那一趟同時錄了 iPad 螢幕，會吃效能；沒錄螢幕那趟是 22.6 張。6 聲當下是 19.2 到 22.2 張，瞬間會低於 20，平均有達到。之後不錄螢幕，可以再多量幾次。", "tag": 5, "src": "鄭楷諺", "pg": [10, 11]}, {"g": "題號和《全組講稿》相同", "q": "規格要連續 10 分鐘不當機，測過嗎？", "a": "電腦瀏覽器用模擬鏡頭連續跑過 10 分鐘，沒有當機。iPad 接實際相機還沒有連續測 10 分鐘，比賽那趟大約跑了 80 秒。", "tag": 3, "src": "鄭楷諺", "pg": [10, 11]}, {"g": "題號和《全組講稿》相同", "q": "存圖上的「距起點」準嗎？", "a": "不夠準。它是用規則的車速每秒 10 公分乘上秒數，沒有實際量車速。從比賽錄影看，大約每 7 秒經過一個物體；若間隔是 30 公分，車速大約只有每秒 4 公分，距離會多算。這不影響逼聲，量過車速就能校正。", "tag": 2, "src": "鄭楷諺", "pg": [13]}, {"g": "題號和《全組講稿》相同", "q": "網頁怎麼能跑 AI？影片會不會上傳？", "a": "模型轉成 ONNX 格式，由瀏覽器直接在自己的裝置上計算。影片和鏡頭畫面都不會上傳。速度要看裝置的效能。", "tag": 0, "src": "林旻燕", "pg": [12]}, {"g": "題號和《全組講稿》相同", "q": "如果再做一次，會先改什麼？", "a": "先補拍橫躺的螺絲和斜的地磚縫，因為這兩個是目前最弱的地方。再實際量車速，讓存圖上的距離準確。", "tag": 0, "src": "林旻燕", "pg": [9, 13]}];
+const SPEAK = [{"name": "龔孟謙", "pages": [1, 2], "color": "#F08A4B"}, {"name": "周大凱", "pages": [3], "color": "#5B9BE6"}, {"name": "黃梓祐", "pages": [4], "color": "#B985DA"}, {"name": "余舒云", "pages": [5], "color": "#57B97C"}, {"name": "劉榮邦", "pages": [6, 7], "color": "#E8729B"}, {"name": "林怡萱", "pages": [8, 9], "color": "#3FB5C8"}, {"name": "鄭楷諺", "pages": [10, 11], "color": "#C9A227"}, {"name": "林旻燕", "pages": [12, 13, 14], "color": "#8E93F0"}];
+/* ================= 引擎 ================= */
+const SLIDES = DECK.slides;
+SLIDES.forEach((S, i) => { S.id = 's' + i; S.kind = S.kind || (S.scene ? 'model' : 'flat'); if (!S.steps || !S.steps.length) S.steps = [{}]; });
+SLIDES.forEach((S, i) => { if (S.steps.length !== SAY[i].length) throw new Error(`第 ${i + 1} 頁步數和台詞不符`); S.steps.forEach((st, k) => { st.say = SAY[i][k]; }); });   // 每一步的台詞＝講稿原句
+let cur = null, curI = -1;
+const tw = { active: false };
+
+function init3d(S) {
+  S.scene3 = new THREE.Scene(); S.world = new THREE.Group(); S.scene3.add(S.world);
+  setupScene3(S);                                   /* 背景、環境反射、燈光與陰影 */
+  S.parts = {}; S.egs = ['main']; S.ex = {}; S.exT = {};
+}
+function prep(S) {
+  if (S.ready) return;
+  if (S.scene) {
+    const sc = SCENES[S.scene](S.sopt || {}); S.sc = sc;
+    S.params = { ...(sc.params || {}), ...(S.params || {}) };
+    S.labels = { ...(sc.labels || {}), ...(S.labels || {}) };
+    S.camScale = S.camScale || sc.camScale || 1;
+    S.ro = S.ro || sc.ro; S.controls = S.controls || sc.controls;
+    init3d(S); sc.build(S);
+    for (const g of S.egs) { S.ex[g] = 0; S.exT[g] = 0; }
+  } else S.params = { ...(S.params || {}) };
+  S.target = { ...S.params }; S.defaults = { ...S.params };
+  S.ready = true;
+}
+
+const SHOT = location.search.includes('shot');
+function flyTo(pos, tgt, dur, jump) {
+  if (SHOT) { dur = .01; jump = false; }
+  if (jump) {
+    const o = V3(pos).sub(V3(tgt)); o.applyAxisAngle(new THREE.Vector3(0, 0, 1), -0.5).multiplyScalar(1.4);
+    camera.position.copy(V3(tgt).add(o)); controls.target.copy(V3(tgt));
+  }
+  tw.p0 = camera.position.clone(); tw.t0 = controls.target.clone(); tw.p1 = V3(pos); tw.t1 = V3(tgt);
+  tw.k = 0; tw.d = dur; tw.active = true; controls.enabled = false;
+}
+function stepTween(dt) {
+  if (!tw.active) return;
+  tw.k = Math.min(1, tw.k + dt / tw.d); const e = ease(tw.k);
+  const t = tw.t0.clone().lerp(tw.t1, e), o0 = tw.p0.clone().sub(tw.t0), o1 = tw.p1.clone().sub(tw.t1);
+  const r = THREE.MathUtils.lerp(o0.length(), o1.length(), e);
+  const q = new THREE.Quaternion().setFromUnitVectors(o0.clone().normalize(), o1.clone().normalize());
+  const dir = o0.normalize().applyQuaternion(new THREE.Quaternion().slerp(q, e));
+  camera.position.copy(t).addScaledVector(dir, r); controls.target.copy(t); camera.lookAt(t);
+  if (tw.k >= 1) { tw.active = false; controls.enabled = true; controls.update(); }
+}
+
+function setParam(S, k, v, snap) {
+  if (S.sc && S.sc.discrete && S.sc.discrete.includes(k)) snap = true;
+  if (typeof v === 'number' && typeof S.params[k] === 'number' && !snap) S.target[k] = v;
+  else { const old = S.params[k]; S.params[k] = v; S.target[k] = v; if (old !== v && S.sc && S.sc.onParam) S.sc.onParam(S, k, v, old); }
+}
+function camPos(S, st) { const k = S.camScale || 1; return st.cam.map((v, i) => st.tgt[i] + (v - st.tgt[i]) * k); }
+
+/* 內容：同一頁內以 data-s 逐步顯現，或以 step.c 整段替換 */
+function pick(S, i, key, def) { for (let j = i; j >= 0; j--) { const st = S.steps[j]; if (st && st[key] !== undefined) return [st[key], key + j]; } return [def || '', key + 'd']; }
+function inRange(spec, i) { return String(spec).split(',').some(r => { const [a, b] = r.split('-').map(Number); return b === undefined ? i === a : i >= a && i <= b; }); }
+function reveal(root, i) {
+  if (!root) return;
+  root.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('vis', i >= +e.dataset.s));
+  root.querySelectorAll('[data-on]').forEach(e => e.classList.toggle('on', inRange(e.dataset.on, i)));
+}
+function fill(box, S, i, key, def) {
+  const [html, id] = pick(S, i, key, def);
+  if (box.dataset.id !== S.id + id) {
+    box.dataset.id = S.id + id;
+    box.innerHTML = `<div class="ci">${typeof html === 'function' ? html(S) : html}</div>`;
+    const ci = box.firstChild; requestAnimationFrame(() => requestAnimationFrame(() => reveal(ci, S.step)));
+    if (S.sim) S.sim.lastPh = null;
+  } else reveal(box.firstChild, i);
+}
+function setLayout(cls) { stage.classList.remove('L-model', 'L-wide', 'L-flat', 'L-cover'); stage.classList.add(cls); }
+
+function applyStep(S, i, jump) {
+  closeEvi();
+  S.step = i; const st = S.steps[i] || {};
+  const set = { ...S.defaults, ...(st.set || {}) };
+  for (const k in set) setParam(S, k, set[k], st.snap || jump);
+  setLayout(S.kind === 'model' ? (st.wide ? 'L-wide' : 'L-model') : S.kind === 'cover' ? 'L-cover' : 'L-flat');
+  fill($('content'), S, i, 'c', S.content);
+  const pc = $('pc'); fill(pc, S, i, 'p', S.param); pc.dataset.dyn = '';
+  if (S.scene) {
+    for (const g of S.egs) S.exT[g] = 0;
+    for (const n in S.parts) { const p = S.parts[n]; p.visT = st.focus ? (match(n, st.focus) ? 1 : 0.06) : 1; p.hotT = st.hot && match(n, st.hot) ? 1 : 0; }
+    if (st.cam) flyTo(camPos(S, st), st.tgt, st.dur || 1.6, jump);
+    controls.autoRotate = !!st.spin;
+    makeLabels(S, (st.lab || []).map(id => S.labels[id]).filter(Boolean));
+  } else { makeLabels(S, []); controls.autoRotate = false; }
+  $('sayno').textContent = `${i + 1} / ${S.steps.length}`;
+  const tx = $('saytx'); tx.style.opacity = 0; setTimeout(() => { tx.innerHTML = st.say || ''; tx.style.opacity = 1; }, 140);
+  $('dots').innerHTML = S.steps.length > 1 ? S.steps.map((_, k) => `<b class="${k === i ? 'on' : k < i ? 'done' : ''}"></b>`).join('') : '';
+  syncPresenter();
+}
+
+/* 標籤（引線＋白框） */
+let LB = [];
+function makeLabels(S, specs) {
+  const lay = $('lbl'), svg = $('lsvg');
+  LB.forEach(l => { l.el.remove(); l.ln.remove(); l.dot.remove(); }); LB = [];
+  specs.forEach((sp, i) => {
+    const el = document.createElement('div'); el.className = 'tag' + (sp.hot ? ' hot' : sp.cold ? ' cold' : '');
+    el.innerHTML = sp.t + (sp.s ? `<small>${sp.s}</small>` : ''); el.style.opacity = 0; lay.appendChild(el);
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); ln.setAttribute('stroke', '#6d7a86'); ln.setAttribute('stroke-width', '1.2');
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', '3.5'); dot.setAttribute('fill', '#F6C700'); dot.setAttribute('stroke', '#24272A');
+    svg.appendChild(ln); svg.appendChild(dot);
+    LB.push({ sp, el, ln, dot, born: performance.now() + 650 + i * 130 });
+  });
+}
+const tmpV = new THREE.Vector3();
+let V3T = 4, V3B = 4;   /* 標籤和上下邊緣的距離 */
+function updateLabels(S) {
+  const now = performance.now();
+  for (const L of LB) {
+    const p = S.parts[L.sp.p]; if (!p) continue;
+    const at = typeof L.sp.at === 'function' ? L.sp.at(S) : L.sp.at;
+    tmpV.set(...at); p.root.localToWorld(tmpV); tmpV.project(camera);
+    const x = (tmpV.x + 1) / 2 * VW, y = (1 - tmpV.y) / 2 * VH, ok = tmpV.z < 1 && now > L.born;
+    const bx = x + L.sp.dx, by = y + L.sp.dy, w = L.el.offsetWidth, h = L.el.offsetHeight;
+    let lx = L.sp.dx < 0 ? bx - w : bx; lx = clamp(lx, 4, VW - w - 4); const ty = clamp(by - h / 2, V3T, VH - h - V3B);
+    L.el.style.left = lx + 'px'; L.el.style.top = ty + 'px'; L.el.style.opacity = ok ? 1 : 0;
+    L.ln.setAttribute('x1', x); L.ln.setAttribute('y1', y); L.ln.setAttribute('x2', L.sp.dx < 0 ? lx + w : lx); L.ln.setAttribute('y2', ty + h / 2);
+    L.ln.style.opacity = L.dot.style.opacity = ok ? 1 : 0; L.dot.setAttribute('cx', x); L.dot.setAttribute('cy', y);
+  }
+}
+
+/* 參數面板：讀數；控制按鈕放在模型框右上 */
+function buildUI(S) {
+  const c = $('mbtn'); c.innerHTML = ''; S.ui = [];
+  for (const d of (S.controls || [])) {
+    if (d.type === 'seg') d.opts.forEach(([v, t]) => {
+      const b = document.createElement('button'); b.textContent = t; b.onclick = () => setParam(S, d.key, v, true); c.appendChild(b);
+      S.ui.push(() => b.classList.toggle('on', S.params[d.key] === v));
+    });
+    else if (d.type === 'tog') { const b = document.createElement('button'); b.onclick = () => d.set(!d.get()); c.appendChild(b); S.ui.push(() => { const on = d.get(), t = on ? d.on : d.off; b.classList.toggle('on', on); if (b.textContent !== t) b.textContent = t; }); }
+    else if (d.type === 'btn') { const b = document.createElement('button'); b.textContent = d.label; b.onclick = () => d.fn(S); c.appendChild(b); }
+  }
+  const ro = $('ro'); ro.innerHTML = ''; S.roEl = [];
+  for (const r of (S.ro || [])) {
+    const d = document.createElement('div'); d.className = 'r' + (r.hi ? ' hi' : ''); if (r.w) d.style.flex = r.w;
+    d.innerHTML = `<div class="l">${r.l}</div><div class="v"><span></span><small>${r.u || ''}</small></div>`;
+    ro.appendChild(d); S.roEl.push([d.querySelector('span'), r.f]);
+  }
+  $('mtag').innerHTML = S.scene && !S.noTag ? '<b>此模型為示意</b>' : '';
+}
+
+const RX0 = 150; let RX1 = W - 210;          /* 講者、備答按鈕藏起來後，路線延伸到右下按鈕旁；叫出按鈕時縮回 */
+const stationX = c => RX0 + (RX1 - RX0) * c / (DECK.stations.length - 1);
+const pagesOf = c => SLIDES.map((s, i) => ((s.st ?? -1) === c ? i : -1)).filter(i => i >= 0);
+const pageRange = c => { const p = pagesOf(c); return p.length > 1 ? `第 ${p[0] + 1}–${p[p.length - 1] + 1} 頁` : `第 ${p[0] + 1} 頁`; };
+function drawRoute(S) {
+  const r = $('route'), st = DECK.stations; r.innerHTML = '<div class="ln"></div><div class="prog"></div>';
+  const x0 = RX0, x1 = RX1, cur = S.st ?? -1;
+  st.forEach((s, i) => {
+    const x = stationX(i);
+    const d = document.createElement('div'); d.className = 'st ui' + (i === cur ? ' cur' : i < cur ? ' past' : '') + (jumpEl && +jumpEl.dataset.ch === i ? ' open' : '');
+    d.dataset.ch = i; d.title = `跳到「${s}」（${pageRange(i)}）`;
+    d.style.left = x + 'px'; d.innerHTML = `<b>${i ? String(i).padStart(2, '0') : ''}</b><span>${s}</span>`; r.appendChild(d);
+  });
+  r.querySelector('.prog').style.width = cur >= 0 ? (x0 - 80 + (x1 - x0) * cur / (st.length - 1)) + 'px' : '0px';
+}
+
+/* 章節帶入：大字置中 → 約 1 秒後縮小飛到下方進度條 */
+const chapEl = document.createElement('div'); chapEl.id = 'chap';
+chapEl.innerHTML = '<div class="bg"></div><div class="ck"></div><div class="cn"></div><div class="cl"></div>';
+stage.appendChild(chapEl);
+let chapT = [];
+function chapEnd() {
+  chapT.forEach(clearTimeout); chapT = [];
+  chapEl.className = ''; chapEl.style.display = 'none';
+  const w = document.querySelector('#route .st.wait'); if (w) w.classList.remove('wait');
+}
+function chapIntro(i) {
+  chapEnd();
+  const cn = chapEl.querySelector('.cn');
+  chapEl.querySelector('.ck').textContent = 'CHAPTER ' + String(i).padStart(2, '0');
+  cn.textContent = DECK.stations[i]; cn.style.transform = ''; cn.style.color = '';
+  chapEl.style.display = 'block'; void chapEl.offsetWidth; chapEl.classList.add('in');
+  chapT.push(setTimeout(() => {
+    const sp = document.querySelectorAll('#route .st')[i]; if (!sp) return chapEnd();
+    sp.classList.add('wait');
+    const k = stage.getBoundingClientRect().width / W;
+    const t = sp.querySelector('span').getBoundingClientRect(), c = cn.getBoundingClientRect();
+    const dx = ((t.left + t.width / 2) - (c.left + c.width / 2)) / k, dy = ((t.top + t.height / 2) - (c.top + c.height / 2)) / k;
+    chapEl.classList.add('fly');
+    cn.style.transform = `translate(${dx}px, ${dy}px) translate(-50%,-50%) scale(${t.width / c.width})`;
+    cn.style.color = getComputedStyle(sp.querySelector('span')).color;
+    chapT.push(setTimeout(chapEnd, 800));
+  }, 1250));
+}
+
+function goSlide(n, atEnd, stepAt) {
+  if (n < 0 || n >= SLIDES.length) return;
+  closeJump();
+  const prevSt = cur ? cur.st : null, nst = SLIDES[n].st;
+  if (!SHOT && !V3D && cur && n > curI && nst !== prevSt && nst > 0) chapIntro(nst); else chapEnd();
+  const fade = $('fade'); fade.style.opacity = 1;
+  setTimeout(() => {
+    const S = SLIDES[n]; prep(S); cur = S; curI = n;
+    if (n === SLIDES.length - 1 && !SRCON) setSrc(true, true); /* 最後一頁：自動開啟放大模式，提問時可以點照片 */
+    if (S.sc && S.sc.enter) S.sc.enter(S);
+    $('sgn').textContent = S.sg || ''; $('kick').textContent = S.kick || ''; $('ttl').textContent = S.title || '';
+    $('pgb').textContent = `${n + 1} / ${SLIDES.length}`;
+    glc.style.visibility = S.scene ? 'visible' : 'hidden'; applyCaps();
+    buildUI(S); drawRoute(S);
+    applyStep(S, stepAt !== undefined ? Math.min(stepAt, S.steps.length - 1) : (atEnd ? S.steps.length - 1 : 0), true);
+    try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) { }
+    fade.style.opacity = 0;
+    if (SHOT) { FAST = true; for (let k = 0; k < 160; k++) frame(.05); FAST = false; LB.forEach(l => l.born = 0); frame(.05); }
+    /* 先在背景建好下一頁、上一頁的 3D，翻頁時不卡頓 */
+    setTimeout(() => { for (const k of [n + 1, n - 1]) { const X = SLIDES[k]; if (X && X.scene && !X.ready && cur === S) { prep(X); break; } } }, 1500);
+  }, 220);
+}
+function next() { if (!cur) return; closeJump(); if (chapEl.style.display === 'block') { chapEnd(); return; } if (cur.step < cur.steps.length - 1) applyStep(cur, cur.step + 1); else goSlide(curI + 1); }
+function prev() { if (!cur) return; closeJump(); if (cur.step > 0) applyStep(cur, cur.step - 1); else goSlide(curI - 1, true); }
+
+/* 字幕列：預設不給觀眾看（講者視窗仍顯示字幕），按 C 開關 */
+let CAPS = false;
+function applyCaps() { const on = !!(CAPS && cur && !cur.noSay); $('say').style.visibility = on ? 'visible' : 'hidden'; $('stage').classList.toggle('caps', on); }
+
+/* 放大模式：報告中點畫面一律翻頁；最後一頁自動開啟，也可按 E */
+let SRCON = false;
+function setSrc(on, quiet) {
+  SRCON = !!on; $('stage').classList.toggle('srcon', SRCON);
+  if (!SRCON) closeEvi();
+  if (!quiet) toast(SRCON ? '放大模式：開（點照片可以放大；再按 E 關閉）' : '放大模式：關（點畫面就是翻頁）', 2600);
+  syncPresenter();
+}
+
+/* 輸入 */
+let down = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('.ui')) { down = null; return; } down = { x: e.clientX, y: e.clientY }; });
+stage.addEventListener('pointerup', e => {
+  if (V3D) { down = null; return; }                    /* 3D 模式：點畫面不翻頁，只轉模型 */
+  if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6; down = null;
+  if (moved || e.target.closest('.ui')) return;
+  if (e.button === 0) {
+    
+    const ev = SRCON && chapEl.style.display !== 'block' ? e.target.closest('[data-zoom]') : null; /* 放大模式關閉或章節開場動畫時，點一下只翻頁或結束動畫 */
+    if (ev) { const r = ev.closest('[data-s]'); if (!r || r.classList.contains('vis')) { if (ev === eviTd) closeEvi(); else openZoom(ev); return; } }
+    if (eviEl) { closeEvi(); return; }
+    if (jumpEl) { closeJump(); return; }
+    next();
+  } else if (e.button === 2) { if (eviEl) { closeEvi(); return; } if (jumpEl) { closeJump(); return; } prev(); }
+});
+stage.addEventListener('contextmenu', e => e.preventDefault());
+/* 講者視窗只轉送翻頁類按鍵 */
+const PV_KEYS = ['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowLeft', 'PageUp', 'Backspace', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'z', 'Z', '0', '1', '2', '3', '4', '5', '6', '7', 'r', 'R', 'c', 'C', 'e', 'E', 'q', 'Q', 'l', 'L'];
+addEventListener('keydown', e => onKey(e, false));
+function onKey(e, fromPV) {
+  const k = e.key;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (V3D && !['r', 'R', 'l', 'L', 'f', 'F'].includes(k)) return;   /* 3D 模式只留重設視角、低畫質、全螢幕 */
+  if (pvQaOpen()) {                                  /* 講者視窗的備答卡開著：Q／Esc 關閉，方向鍵換題 */
+    if (k === 'Escape' || k === 'q' || k === 'Q') { e.preventDefault(); pvQa(false); return; }
+    if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); pvQaSel(PQS + 1); return; }
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); pvQaSel(PQS - 1); return; }
+  }
+  if (qaOpen()) {
+    if (k === 'Escape' || k === 'q' || k === 'Q') { e.preventDefault(); closeQA(); }
+    else if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(k)) { e.preventDefault(); qaSel(QS + 1); }
+    else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(k)) { e.preventDefault(); qaSel(QS - 1); }
+    return;
+  }
+  if (k === 'Escape') { closeEvi(); closeJump(); return; }
+  if (fromPV && !PV_KEYS.includes(k)) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'ArrowDown') { e.preventDefault(); goSlide(curI + 1); }
+  else if (k === 'ArrowUp') { e.preventDefault(); goSlide(curI - 1); }
+  else if (k === 'Home') goSlide(0); else if (k === 'End') goSlide(SLIDES.length - 1);
+  else if (k === 'z' || k === 'Z' || k === '0') goSlide(0);
+  else if (/^[1-7]$/.test(k)) { const t = SLIDES.findIndex(s => s.st === +k); if (t >= 0) goSlide(t); }
+  else if (k === 'f' || k === 'F') fs();
+  else if ((k === 'r' || k === 'R') && cur && cur.scene) { const st = cur.steps[cur.step]; if (st.cam) flyTo(camPos(cur, st), st.tgt, 1.2); }
+  else if (k === 'c' || k === 'C') { CAPS = !CAPS; applyCaps(); }
+  else if (k === 'e' || k === 'E') setSrc(!SRCON);
+  else if (k === 'q' || k === 'Q') toggleQA();
+  else if (k === 'l' || k === 'L') toast(setQuality(!QL.low) ? '低畫質：關掉陰影、降低解析度，3D 會比較順（再按 L 恢復）' : '一般畫質：陰影與解析度恢復（再按 L 切回低畫質）', 3200);
+  else if (k === 'p' || k === 'P') openPresenter();
+}
+function fs() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else document.exitFullscreen().catch(() => { }); }
+$('bPrev').onclick = prev; $('bNext').onclick = next; $('bFs').onclick = fs;
+$('bPv').onclick = () => openPresenter(); $('bQa').onclick = () => toggleQA();
+/* 講者、備答按鈕平常藏起來（投影畫面上台下看不到）；平板沒有鍵盤時，長按右上頁碼可叫出或藏回 */
+{
+  const pg = $('pgb'); pg.classList.add('ui'); let lp = null, t0 = 0, done = true;
+  const fire = () => { if (done) return; done = true; clearTimeout(lp); const on = $('tools').classList.toggle('show'); stage.classList.toggle('tools-on', on); RX1 = on ? W - 300 : W - 210; drawRoute(cur); toast(on ? '已顯示「講者」「備答」按鈕；再長按頁碼可藏起來' : '已藏起「講者」「備答」按鈕', 2400); };
+  pg.addEventListener('pointerdown', () => { clearTimeout(lp); t0 = performance.now(); done = false; lp = setTimeout(fire, 600); });
+  pg.addEventListener('pointerup', () => { if (!done && performance.now() - t0 >= 600) fire(); else { done = true; clearTimeout(lp); } });
+  ['pointerleave', 'pointercancel'].forEach(n => pg.addEventListener(n, () => { done = true; clearTimeout(lp); }));
+}
+
+/* ================= 簡報工具：原文依據、備答卡、講者視窗 ================= */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+/* 提示訊息 */
+const toastEl = document.createElement('div'); toastEl.id = 'toast'; stage.appendChild(toastEl);
+let toastT = 0;
+function toast(m, ms = 4800) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms); }
+
+/* 放大模式（E）：點照片放大；平常點畫面一律翻頁 */
+let eviEl = null, eviTd = null;
+const zoomEl = document.createElement('div'); zoomEl.id = 'zoom'; zoomEl.className = 'ui'; stage.appendChild(zoomEl);
+zoomEl.addEventListener('click', () => closeEvi());
+function closeEvi() { zoomEl.classList.remove('open'); eviEl = null; eviTd = null; }
+function openZoom(el) { zoomEl.innerHTML = `<img src="${IMG[el.dataset.zoom] || el.getAttribute('src')}" alt=""><span>${el.alt}</span>`; zoomEl.classList.add('open'); eviEl = zoomEl; eviTd = el; }
+
+/* 進度路線：點章節直接跳過去；同一章有好幾頁時，再跳出頁面選單讓你選 */
+let jumpEl = null;
+function closeJump() {
+  if (jumpEl) { jumpEl.remove(); jumpEl = null; }
+  document.querySelectorAll('#route .st.open').forEach(x => x.classList.remove('open'));
+}
+function openJump(c, target) {
+  closeJump(); closeEvi();
+  const pages = pagesOf(c), el = document.createElement('div');
+  el.id = 'jump'; el.className = 'ui'; el.dataset.ch = c;
+  el.innerHTML = `<div class="jh">${c ? String(c).padStart(2, '0') + '　' : ''}${DECK.stations[c]}｜${pageRange(c)}，點頁面跳過去</div>`
+    + pages.map(i => `<button data-i="${i}" class="${i === target ? 'cur' : ''}"><i>${i + 1}</i><span>${SLIDES[i].title || (i ? '組員與分工' : '封面')}</span></button>`).join('');
+  el.style.visibility = 'hidden'; stage.appendChild(el); jumpEl = el;
+  const x = stationX(c), w = el.offsetWidth, h = el.offsetHeight, left = clamp(x - w / 2, 12, W - w - 12);
+  el.style.left = left + 'px'; el.style.top = (834 - h + 6) + 'px'; el.style.setProperty('--ax', (x - left) + 'px'); el.style.visibility = '';
+  el.querySelectorAll('button').forEach(b => b.onclick = () => goSlide(+b.dataset.i));
+  const st = document.querySelector(`#route .st[data-ch="${c}"]`); if (st) st.classList.add('open');
+}
+$('route').addEventListener('click', e => {
+  const s = e.target.closest('.st'); if (!s) return;
+  const c = +s.dataset.ch, pages = pagesOf(c); if (!pages.length) return;
+  if (jumpEl && +jumpEl.dataset.ch === c) { closeJump(); return; }     // 再點同一站：收起選單
+  const inCh = pages.includes(curI);
+  if (pages.length === 1) { goSlide(pages[0]); return; }              // 只有一頁：直接跳
+  if (!inCh) goSlide(pages[0]);                                          // 先跳到這章第一頁
+  openJump(c, inCh ? curI : pages[0]);                                   // 再列出這章的頁面
+});
+
+/* 備答卡（Q） */
+const TAGS = [['t0', '有依據'], ['t1', '推論'], ['t2', '待驗證'], ['t3', '待補'], ['t2', '部分待補'], ['t2', '部分待驗證']];
+const tagH = t => `<em class="tg ${TAGS[t][0]}">${TAGS[t][1]}</em>`;
+const qaEl = document.createElement('div'); qaEl.id = 'qa'; qaEl.className = 'ui';
+let QS = 0;
+{
+  let g0 = '', list = '';
+  QA.forEach((q, i) => { if (q.g !== g0) { g0 = q.g; list += `<h5>${q.g}</h5>`; } list += `<button data-i="${i}"><i>${i + 1}</i><span>${q.q}（${q.src}）</span>${tagH(q.tag)}</button>`; });
+  qaEl.innerHTML = `<div class="qw"><div class="qh"><b>備答卡</b><span>可能被問的 ${QA.length} 題・每題約 30 秒｜黃色號碼＝和目前這頁有關｜↑↓ 換題・Q 或 Esc 關閉</span><button id="qaX">關閉 ✕</button></div>`
+    + `<div class="qb"><div class="ql">${list}</div><div class="qd" id="qaD"></div></div></div>`;
+  stage.appendChild(qaEl);
+  qaEl.querySelector('#qaX').onclick = closeQA;
+  qaEl.querySelectorAll('.ql button').forEach(b => b.onclick = () => qaSel(+b.dataset.i));
+  qaEl.addEventListener('click', e => {
+    if (e.target === qaEl) { closeQA(); return; }
+    const g = e.target.closest('[data-go]'); if (g) { closeQA(); goSlide(+g.dataset.go - 1); }
+  });
+}
+function qaSel(i) {
+  QS = (i + QA.length) % QA.length; const q = QA[QS];
+  qaEl.querySelectorAll('.ql button').forEach(b => b.classList.toggle('sel', +b.dataset.i === QS));
+  const L = qaEl.querySelector('.ql'), sb = L.querySelector('button.sel');
+  if (sb) { if (sb.offsetTop < L.scrollTop) L.scrollTop = sb.offsetTop - 30; else if (sb.offsetTop + sb.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = sb.offsetTop + sb.offsetHeight - L.clientHeight + 10; }
+  $('qaD').innerHTML = `<div class="qn">Q${QS + 1}｜${q.g}</div><h3>${q.q}</h3><p>${q.a}</p>`
+    + `<div class="qs">${tagH(q.tag)}<span>建議主答：${q.src}</span></div>`
+    + `<div class="qs"><span>相關頁：</span>${q.pg.map(p => `<button data-go="${p}">第 ${p} 頁</button>`).join('')}</div>`;
+}
+function openQA() {
+  closeEvi(); const n = curI + 1;
+  qaEl.querySelectorAll('.ql button').forEach(b => b.classList.toggle('rel', QA[+b.dataset.i].pg.includes(n)));
+  const f = QA.findIndex(q => q.pg.includes(n));
+  qaEl.classList.add('open'); qaSel(f >= 0 ? f : QS);
+}
+function closeQA() { qaEl.classList.remove('open'); }
+function qaOpen() { return qaEl.classList.contains('open'); }
+/* 講者視窗開著時，備答卡只開在講者視窗（投影畫面看不到）；沒開講者視窗才用主畫面的備答卡 */
+let PQS = 0;
+const pvDoc = () => { try { return PW && !PW.closed ? PW.document : null; } catch (e) { return null; } };
+function pvQaOpen() { const d = pvDoc(), b = d && d.getElementById('vQaBox'); return !!(b && b.classList.contains('open')); }
+function pvQa(on, i) {
+  const d = pvDoc(), b = d && d.getElementById('vQaBox'); if (!b) return false;
+  if (on) {
+    const n = curI + 1, f = QA.findIndex(q => q.pg.includes(n));
+    d.querySelectorAll('#vQaL button').forEach(x => x.classList.toggle('rel', QA[+x.dataset.i].pg.includes(n)));
+    b.classList.add('open'); pvQaSel(i ?? (f >= 0 ? f : PQS));
+  } else b.classList.remove('open');
+  const qb = d.getElementById('pQa'); if (qb) qb.classList.toggle('on', !!on);
+  return true;
+}
+function pvQaSel(i) {
+  const d = pvDoc(); if (!d) return;
+  PQS = (i + QA.length) % QA.length; const q = QA[PQS], L = d.getElementById('vQaL');
+  L.querySelectorAll('button').forEach(x => x.classList.toggle('sel', +x.dataset.i === PQS));
+  const sb = L.querySelector('button.sel'); if (sb) sb.scrollIntoView({ block: 'nearest' });
+  d.getElementById('vQaD').innerHTML = `<div class="qn">Q${PQS + 1}｜${q.g}</div><h3>${q.q}</h3><p>${q.a}</p>`
+    + `<div class="qs">${tagH(q.tag)}<span>建議主答：${q.src}</span></div>`
+    + `<div class="qs"><span>相關頁（主畫面會跳過去）：</span>${q.pg.map(p => `<button data-go="${p}">第 ${p} 頁</button>`).join('')}</div>`;
+}
+function toggleQA() {
+  if (pvQa(!pvQaOpen())) { if (qaOpen()) closeQA(); return; }
+  if (qaOpen()) closeQA(); else openQA();
+}
+
+/* 講者視窗（P）：講稿、計時、下一步預告、本頁備答；主視窗翻頁時同步 */
+const PS = []; { let a = 0; SLIDES.forEach((_, i) => { PS[i] = a; a += NOTES[i] ? NOTES[i].secs : 0; }); }
+const TOTAL = NOTES.reduce((a, n) => a + n.secs, 0);
+const TM = { run: false, t0: 0, acc: 0, slideAt: 0, slideI: -1 };
+const elapsed = () => TM.acc + (TM.run ? performance.now() - TM.t0 : 0);
+function tmToggle() { if (TM.run) { TM.acc += performance.now() - TM.t0; TM.run = false; } else { TM.run = true; TM.t0 = performance.now(); } updTimer(); }
+function tmReset() { TM.acc = 0; TM.t0 = performance.now(); TM.slideAt = 0; updTimer(); }
+const speakerOf = i => SPEAK.find(s => s.pages.includes(i + 1));
+const pagesStr = ps => { const r = []; ps.forEach(p => { const l = r[r.length - 1]; if (l && p === l[1] + 1) l[1] = p; else r.push([p, p]); }); return 'p' + r.map(([a, b]) => a === b ? a : a + '–' + b).join('、'); };
+const PV_CSS = `*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:#1A1C1E;color:#e9eef2;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;background:#24272A;border-bottom:1px solid #3A3E41}
+.pg{flex:1;display:flex;align-items:baseline;gap:14px;min-width:0}
+.pg b{font-family:"Roboto Mono",Consolas,monospace;font-size:28px;color:#F6C700;white-space:nowrap}
+#vTtl{font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vStep{font-size:14px;color:#9fb0ba;white-space:nowrap}
+.tm{display:flex;align-items:center;gap:10px}
+#vClock{font-family:"Roboto Mono",Consolas,monospace;font-size:34px;font-weight:700}
+#vPace{font-size:14px;padding:4px 12px;border-radius:20px;background:#3A3E41;color:#c9d2da;white-space:nowrap}
+#vPace.ok{background:#1f4a2e;color:#c7ecd2}#vPace.late{background:#5a2414;color:#ffd2c2}#vPace.early{background:#1d3b5a;color:#cfe3f6}
+button{font:inherit;font-size:15px;border:1px solid #5E6266;background:#34383B;color:#e9eef2;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:#F6C700}
+.spk{display:flex;align-items:center;gap:10px;padding:8px 20px;font-size:15px;color:#9fb0ba;border-bottom:1px solid #34383B;min-height:42px}
+.spk i{width:12px;height:12px;border-radius:50%}.spk b{font-size:20px;color:#fff;margin-right:6px}
+main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;min-height:0}
+section{padding:12px 20px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+section.r{border-left:1px solid #34383B;background:#202326}
+h6{font-size:13px;letter-spacing:.12em;color:#F6C700;font-weight:700;margin-top:6px}
+h6 small{color:#7d8f9c;font-weight:400;letter-spacing:0;margin-left:10px}
+.say{font-size:25px;line-height:1.5;font-weight:700;color:#fff;border-left:4px solid #F6C700;padding-left:14px}
+.scr p{font-size:18.5px;line-height:1.75;color:#d5dde3;margin-bottom:10px}
+.nx{font-size:17px;line-height:1.6;color:#d5dde3;background:#24272A;border-radius:8px;padding:10px 14px}
+.nx b{color:#fff}.nx .sw{display:block;margin-top:6px;color:#FFD94A;font-weight:700}
+ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+li{font-size:15.5px;line-height:1.6;color:#d5dde3;background:#24272A;border-radius:8px;padding:8px 12px}
+li.q{border-left:3px solid #2f7dc0}li.q b{color:#9cc6ee}li.empty{background:none;color:#6c7d8a;padding:0}
+footer{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#24272A;border-top:1px solid #3A3E41}
+footer button{font-size:17px;padding:8px 16px;white-space:nowrap;flex:none}footer #pSrc.on{background:#F6C700;border-color:#F6C700;color:#24272A}.hint{font-size:13px;line-height:1.55;color:#7d8f9c;white-space:nowrap}
+#vSplit{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:#9fb0ba;justify-content:flex-end}
+#vSplit span{display:flex;align-items:center;gap:6px}#vSplit i{width:10px;height:10px;border-radius:50%}#vSplit span.cur{color:#fff;font-weight:700}
+footer #pQa.on{background:#F6C700;border-color:#F6C700;color:#24272A}li.q{cursor:pointer}li.q:hover{background:#34383B}
+footer{position:relative;z-index:10}.qa{position:fixed;inset:0;background:#1A1C1E;display:none;flex-direction:column;z-index:9}.qa.open{display:flex}.qa .qb{padding-bottom:64px}
+.qa .qh{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#24272A;border-bottom:1px solid #3A3E41}
+.qa .qh b{font-size:22px;color:#F6C700;white-space:nowrap}.qa .qh span{flex:1;font-size:14px;color:#9fb0ba}
+.qa .qb{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
+.qa .ql{overflow:auto;padding:8px 10px 14px 14px;border-right:1px solid #34383B;display:flex;flex-direction:column;gap:1px}
+.qa .ql h5{font-size:12.5px;letter-spacing:.1em;color:#F6C700;margin:9px 0 3px 6px}
+.qa .ql button{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;text-align:left;border:0;background:none;border-radius:6px;padding:5px 8px;font-size:15px;color:#d5dde3}
+.qa .ql button i{font-style:normal;font-family:"Roboto Mono",Consolas,monospace;font-size:12.5px;color:#9fb0ba;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.qa .ql button:hover{background:#34383B}.qa .ql button.sel{background:#3B3514;box-shadow:inset 3px 0 0 #F6C700}.qa .ql button.rel i{color:#24272A;background:#F6C700;font-weight:700}
+.qa .qd{padding:20px 30px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.qa .qn{font-family:"Roboto Mono",Consolas,monospace;font-size:14px;color:#F6C700;letter-spacing:.06em}
+.qa h3{font-size:25px;line-height:1.4;color:#fff}.qa .qd p{font-size:20px;line-height:1.75;color:#e3e9ee}
+.qa .qs{font-size:14.5px;color:#9fb0ba;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qa .qs button{font-size:14px;padding:3px 10px}
+.scr span.now{background:#4A3F00;color:#fff;box-shadow:0 0 0 3px #4A3F00;border-radius:2px}.scr span.past{color:#8b9094}.scr .hd{color:#FFD94A}
+em.tg{font-style:normal;font-size:12.5px;padding:1px 8px;border-radius:10px;white-space:nowrap}
+em.t0{background:#1f4a2e;color:#c7ecd2}em.t1{background:#1d3b5a;color:#cfe3f6}em.t2{background:#5a4314;color:#ffe2a8}em.t3{background:#5a2414;color:#ffd2c2}`;
+const PV_BODY = `<header><div class="pg"><b id="vPg"></b><span id="vTtl"></span><span id="vStep"></span></div>
+<div class="tm"><b id="vClock">00:00</b><span id="vPace"></span><button id="tStart">開始</button><button id="tReset">歸零</button></div></header>
+<div class="spk" id="vSpk"></div>
+<main><section class="l"><h6>現在這一步</h6><div class="say" id="vSay"></div><h6>本頁講稿<small id="vSecs"></small></h6><div class="scr" id="vScript"></div></section>
+<section class="r"><h6>接下來</h6><div class="nx" id="vNext"></div><h6>本頁備答</h6><ul id="vQa"></ul><h6>備註</h6><ul id="vMemo"></ul></section></main>
+<footer><button id="pPrev">‹ 上一步</button><button id="pNext">下一步 ›</button><button id="pSrc" title="開啟後，點照片可以放大（E）">放大模式：關</button><button id="pQa" title="備答卡只顯示在這個視窗，投影畫面看不到（Q）">備答卡</button><span class="hint">← → 翻頁｜E 放大<br>Q 備答卡｜L 低畫質</span><div id="vSplit"></div></footer>
+<div class="qa" id="vQaBox"><div class="qh"><b>備答卡</b><span>只在講者視窗顯示，投影畫面看不到｜黃色號碼＝和目前這頁有關｜↑↓ 換題・Q 或 Esc 關閉｜按「第 N 頁」主畫面會跳過去</span><button id="vQaX">關閉 ✕</button></div><div class="qb"><div class="ql" id="vQaL"></div><div class="qd" id="vQaD"></div></div></div>`;
+let PW = null;
+function openPresenter() {
+  if (PW && !PW.closed) { PW.focus(); syncPresenter(true); return; }
+  let w = null; try { w = window.open('', 'screwcar-presenter', 'width=1180,height=760'); } catch (e) { }
+  if (!w) { toast('瀏覽器擋下了講者視窗：請允許這個網站開啟彈出式視窗，再按 P 或「講者」。'); return; }
+  try {
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>講者視窗｜${DECK.title}</title><style>${PV_CSS}</style></head><body>${PV_BODY}</body></html>`);
+    w.document.close();
+    const d = w.document;
+    d.getElementById('pPrev').onclick = () => prev();
+    d.getElementById('pNext').onclick = () => next();
+    d.getElementById('pSrc').onclick = () => setSrc(!SRCON);
+    d.getElementById('tStart').onclick = tmToggle;
+    d.getElementById('tReset').onclick = tmReset;
+    let g0 = '', list = '';                           /* 備答卡：只放在講者視窗 */
+    QA.forEach((q, i) => { if (q.g !== g0) { g0 = q.g; list += `<h5>${q.g}</h5>`; } list += `<button data-i="${i}"><i>${i + 1}</i><span>${q.q}（${q.src}）</span></button>`; });
+    d.getElementById('vQaL').innerHTML = list;
+    d.getElementById('vQaL').addEventListener('click', ev => { const b = ev.target.closest('button[data-i]'); if (b) pvQaSel(+b.dataset.i); });
+    d.getElementById('vQaD').addEventListener('click', ev => { const g = ev.target.closest('[data-go]'); if (g) goSlide(+g.dataset.go - 1); });
+    d.getElementById('vQaX').onclick = () => pvQa(false);
+    d.getElementById('pQa').onclick = () => pvQa(!pvQaOpen());
+    d.getElementById('vQa').addEventListener('click', ev => { const li = ev.target.closest('li[data-i]'); if (li) pvQa(true, +li.dataset.i); });
+    d.addEventListener('keydown', e => onKey(e, true));
+  } catch (e) { try { w.close(); } catch (e2) { } toast('這個瀏覽環境不允許講者視窗，請改用網站版或離線版。'); return; }
+  PW = w; TM.slideI = -1; syncPresenter(true);
+}
+function syncPresenter(force) {
+  if (!PW || PW.closed || !cur) return;
+  let d; try { d = PW.document; } catch (e) { return; }
+  const g = id => d.getElementById(id); if (!g('vPg')) return;
+  const n = curI, N = NOTES[n] || { secs: 0, script: '', qa: [], memo: [] }, st = cur.steps[cur.step] || {}, sp = speakerOf(n);
+  if (TM.slideI !== n) { if (TM.slideI >= 0 && !TM.run && elapsed() === 0) tmToggle(); TM.slideI = n; TM.slideAt = elapsed(); force = true; }
+  g('vPg').textContent = `${n + 1} / ${SLIDES.length}`;
+  g('vTtl').textContent = cur.title || (n ? '組員與分工' : '封面');
+  g('vStep').textContent = `${cur.kick ? cur.kick + '｜' : ''}第 ${cur.step + 1} / ${cur.steps.length} 步`;
+  g('vSay').textContent = st.say || '（這一步沒有字幕，照講稿說）';
+  const sb = g('pSrc'); if (sb) { sb.textContent = `放大模式：${SRCON ? '開' : '關'}`; sb.classList.toggle('on', SRCON); }
+  if (force) {
+    g('vSpk').innerHTML = sp ? `<i style="background:${sp.color}"></i>講者 <b>${sp.name}</b><span>負責 ${pagesStr(sp.pages)}</span>` : '';
+    g('vScript').innerHTML = (N.head ? `<p class="hd">${esc(N.head)}</p>` : '') + N.ps.map(p => `<p>${p.map(([k, t]) => `<span data-k="${k}">${esc(t)}</span>`).join('')}</p>`).join('') + (N.tail ? `<p class="hd">${esc(N.tail)}</p>` : '');
+    g('vScript').parentNode.scrollTop = 0;
+    g('vSecs').textContent = `預計 ${mmss(N.secs * 1000)}（全場第 ${mmss(PS[n] * 1000)}～${mmss((PS[n] + N.secs) * 1000)}）`;
+    const rel = QA.map((q, i) => [q, i]).filter(([q]) => q.pg.includes(n + 1));
+    g('vQa').innerHTML = N.qa.map(t => `<li>${esc(t)}</li>`).join('') + rel.map(([q, i]) => `<li class="q" data-i="${i}"><b>備答卡 Q${i + 1}</b>　${esc(q.q)}</li>`).join('') || '<li class="empty">（無）</li>';
+    g('vMemo').innerHTML = N.memo.map(t => `<li>${esc(t)}</li>`).join('') || '<li class="empty">（無）</li>';
+    d.querySelectorAll('#vQaL button').forEach(x => x.classList.toggle('rel', QA[+x.dataset.i].pg.includes(n + 1)));
+    g('vSplit').innerHTML = SPEAK.map(s => `<span class="${s === sp ? 'cur' : ''}"><i style="background:${s.color}"></i>${s.name} ${pagesStr(s.pages)}</span>`).join('') + '<span></span>';
+  }
+  d.querySelectorAll('#vScript [data-k]').forEach(e => { const k = +e.dataset.k; e.className = k === cur.step ? 'now' : k < cur.step ? 'past' : ''; });
+  { const nw = d.querySelector('#vScript .now'); if (nw && nw.scrollIntoView) nw.scrollIntoView({ block: 'nearest' }); }
+  let nx;
+  if (cur.step < cur.steps.length - 1) nx = `<b>下一步：</b>${esc(cur.steps[cur.step + 1].say || '（無字幕）')}`;
+  else if (n < SLIDES.length - 1) {
+    const S2 = SLIDES[n + 1], sp2 = speakerOf(n + 1), s0 = S2.steps && S2.steps[0] && S2.steps[0].say;
+    nx = `<b>下一頁：第 ${n + 2} 頁｜${esc(S2.title || '組員與分工')}</b>${s0 ? '<br>' + esc(s0) : ''}${sp2 && sp2 !== sp ? `<span class="sw">換人：${sp2.name} 上台</span>` : ''}`;
+  } else nx = '<b>最後一頁</b>：謝謝聆聽，開放提問（按 Q 或下方「備答卡」，備答卡只開在這個視窗）。放大模式已自動開啟：跳回有照片的頁面，點照片可以放大。';
+  g('vNext').innerHTML = nx;
+  updTimer();
+}
+function updTimer() {
+  if (!PW || PW.closed) return; let d; try { d = PW.document; } catch (e) { return; }
+  const c = d.getElementById('vClock'), p = d.getElementById('vPace'); if (!c || !p) return;
+  const e = elapsed(), n = Math.max(0, curI), N = NOTES[n] || { secs: 0 }, a = PS[n] * 1000, b = a + N.secs * 1000;
+  c.textContent = mmss(e);
+  if (!TM.run && e === 0) { p.className = ''; p.textContent = `尚未計時｜全場預計 ${mmss(TOTAL * 1000)}（翻頁就自動開始）`; }
+  else {
+    let t = `本頁 ${mmss(e - TM.slideAt)} / ${mmss(N.secs * 1000)}`, cls = 'ok';
+    if (e > b + 5000) { cls = 'late'; t += `｜落後 ${mmss(e - b)}`; } else if (e < a - 5000) { cls = 'early'; t += `｜超前 ${mmss(a - e)}`; } else t += '｜進度剛好';
+    p.className = cls; p.textContent = t;
+  }
+  d.getElementById('tStart').textContent = TM.run ? '暫停' : e ? '繼續' : '開始';
+}
+setInterval(updTimer, 500);
+
+/* 主迴圈（FAST：連跑多幀只算狀態不繪圖，給截圖與測試用） */
+let last = performance.now(), FAST = false;
+function loop(now) { perfTick(now - last); const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
+function frame(dt) {
+  const S = cur; if (!S) return;
+  for (const k in S.target) {
+    const v = S.target[k];
+    if (typeof v === 'number' && typeof S.params[k] === 'number') { S.params[k] += (v - S.params[k]) * Math.min(1, dt * 2.6); if (Math.abs(v - S.params[k]) < 1e-4) S.params[k] = v; }
+  }
+  if (S.scene) {
+    S.sc.update(S, dt);
+    for (const n in S.parts) {
+      const p = S.parts[n]; p.vis += (p.visT - p.vis) * Math.min(1, dt * 4); p.hot += (p.hotT - p.hot) * Math.min(1, dt * 5);
+      p.root.position.copy(p.base);
+      const shown = (p.alpha ?? 1) > .02 && p.vis > .07;
+      if (p.root.visible !== shown) { p.root.visible = shown; SH.dirty = true; }
+      const v = .05 + .95 * p.vis * (p.alpha ?? 1), pulse = p.hot * (.75 + .25 * Math.sin(performance.now() / 260)), cast = v > .5;
+      for (const r of p.mats) {
+        if (r.fill) {
+          r.fill.opacity = r.op * v;
+          if (!r.keepColor) { r.fill.color.copy(r.base); r.fill.emissive.copy(r.gcol || r.base).multiplyScalar(pulse * (r.glow ?? .45)); }
+          r.fill.depthWrite = !r.noDepth && p.vis > .5 && (p.alpha ?? 1) > .5;
+          if (r.mesh && r.cs && r.mesh.castShadow !== cast) { r.mesh.castShadow = cast; SH.dirty = true; }
+        }
+        if (r.line) { r.line.opacity = (r.lop + (r.hl || 0) * p.hot) * v; r.line.color.copy(r.lbase).lerp(HOTE, p.hot); }
+      }
+    }
+    stepTween(dt); if (!tw.active) controls.update();
+    if (SH.scene !== S) { SH.scene = S; SH.dirty = true; }
+    if (!FAST && sizeView()) {
+      if (SH.dirty) { renderer.shadowMap.needsUpdate = true; SH.dirty = false; }
+      renderer.render(S.scene3, camera); updateLabels(S);
+    }
+    if (S.sc.panel && !pick(S, S.step, 'p', S.param)[0]) {
+      const pc = $('pc'), h = S.sc.panel(S); if (pc.dataset.dyn !== h) { pc.dataset.dyn = h; pc.innerHTML = h; }
+    }
+  }
+  if (S.roEl) for (const [el, f] of S.roEl) el.textContent = f(S);
+  if (S.ui) for (const u of S.ui) u();
+}
+
+fit();
+if (SHOT) stage.classList.add('notr');
+let start = 0, startStep;
+try { const m = location.hash.slice(1).split('-'); const h = parseInt(m[0], 10); if (h >= 1 && h <= SLIDES.length) start = h - 1; if (m[1]) startStep = parseInt(m[1], 10) - 1; } catch (e) { }
+goSlide(start, false, startStep);
+requestAnimationFrame(loop);
+window.__deck = { goSlide, next, prev, get cur() { return cur; }, get i() { return curI; }, openQA, closeQA, openPresenter, get pw() { return PW; }, pvQa, toggleQA, get pvQaOpen() { return pvQaOpen(); }, setSrc, setQuality,
+  get quality() { return { low: QL.low, shadows: renderer.shadowMap.enabled, pr: PR, lvl: PG.lvl, ema: PG.ema }; }, tick(n = 60, dt = .05) { FAST = true; for (let i = 0; i < n; i++) frame(dt); FAST = false; LB.forEach(l => l.born = 0); frame(.07); } };
+</script>
+<script>addEventListener("load",function(){setTimeout(function(){["img/car.webp?v=2e1a61e50b", "img/grout.webp?v=fc43735805", "img/grout_c.webp?v=75bb47139d", "img/labels.webp?v=baf732efd1", "img/poster.webp?v=8d2bad1b6c", "img/sheet.webp?v=74b56d73e6", "img/std_1.webp?v=00fa0035cd", "img/std_2.webp?v=2e5daf11e2", "img/std_3.webp?v=755f8574ac", "img/std_4.webp?v=a75708334e", "img/std_5.webp?v=fe78338539", "img/std_6.webp?v=5028e06168", "img/tilt_1.webp?v=5aa22a3c59", "img/tilt_2.webp?v=90ba755647", "img/tilt_3.webp?v=89a6a5e930", "img/tilt_4.webp?v=2124cb8009", "img/tilt_5.webp?v=4552668608", "img/tilt_6.webp?v=07e59b4590", "img/two.webp?v=4d5b095a56"].forEach(function(u){var i=new Image();i.src=u;});},800);});</script>
+<script>
+/* 離線使用：只在正式網站註冊 sw.js；下載下來直接開的檔案不會執行。提示只給平板、手機看，投影時不會跳出來 */
+(function () {
+  var ok = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!('serviceWorker' in navigator) || !ok) return;
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'offline-ready') return;
+    var t = document.getElementById('toast'); if (!t || !matchMedia('(pointer:coarse)').matches) return;
+    var home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    t.textContent = home ? '已可離線使用：之後沒有網路也能從主畫面打開。' : '已可離線使用：之後沒有網路也能打開這個網址。建議再按「分享 → 加入主畫面」。';
+    t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 7000);
+  });
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+})();
+</script>
+
+</body>
+</html>
