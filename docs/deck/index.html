@@ -22,9 +22,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/NotoSansTC-sub.woff2?v=75439f0415" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSansTC-sub.woff2?v=e7165f77a3" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/NotoSansTC-sub.woff2?v=75439f0415) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/NotoSansTC-sub.woff2?v=e7165f77a3) format("woff2")}
 @font-face{font-family:"Roboto Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/RobotoMono-sub.woff2?v=fac626f007) format("woff2")}
 :root{
   --bg:#f4f3ef; --ink:#24272A; --muted:#5d6873; --line:#d8d3c8; --blue:#24272A; --blue2:#C9CBC8; --cold:#2f7dc0;
@@ -482,7 +482,7 @@ const PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, s
 const V3D = false;
 renderer.shadowMap.enabled = !PHONE; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 const SH = { dirty: true, scene: null };             // 陰影只在場景有變動時重算
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 900);
+const camera = new THREE.PerspectiveCamera(36, 1, 1.5, 900);
 camera.up.set(0, 0, 1); camera.position.set(20, -55, 24);
 const controls = new OrbitControls(camera, glc);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.rotateSpeed = 0.7; controls.autoRotateSpeed = 0.8;
@@ -826,7 +826,8 @@ function buildPad(S) {
   const g = new THREE.Group(); g.position.set(0, 0, PADZ); g.rotation.x = -LEAN; tb.spin.add(g);
   addMesh(tb, rbox([-7, 7, -.17, .17, -4.9, 4.9], { r: .75, bv: .07, axis: 'y' }), '#2b2e31', { parent: g, metal: .55, rough: .36, eop: .3, cast: false });
   S.tcv = document.createElement('canvas'); S.tcv.width = 640; S.tcv.height = 440; S.ttx = new THREE.CanvasTexture(S.tcv); S.ttx.colorSpace = THREE.SRGBColorSpace; S.ttx.anisotropy = 8;
-  addMesh(tb, new THREE.PlaneGeometry(13.2, 9.08).rotateX(Math.PI / 2).translate(0, -.19, 0), '#000000', { parent: g, emap: S.ttx, ei: 1.05, edges: false, cast: false, rough: .3 });
+  const scr = addMesh(tb, new THREE.PlaneGeometry(13.2, 9.08).rotateX(Math.PI / 2).translate(0, -.23, 0), '#000000', { parent: g, emap: S.ttx, ei: 1.05, edges: false, cast: false, rough: .3 });
+  scr.material.polygonOffsetFactor = -2; scr.material.polygonOffsetUnits = -8;   // 螢幕一定畫在機身前面，遠看才不會閃
   /* 折疊保護套：前緣一道擋條、底片、後面斜撐 */
   const by = -4.9 * Math.sin(LEAN), bk = new THREE.Shape(); bk.moveTo(by + 7.6, .3); bk.lineTo(1.2, 6.6); bk.lineTo(1.55, 6.75); bk.lineTo(by + 8.1, .3); bk.closePath();
   addMesh(tb, mergeG([boxG(-6.9, 6.9, by - .9, by + 8.2, 0, .3), boxG(-6.9, 6.9, by - .9, by - .45, .3, .8), extY(bk, -6.9, 6.9).rotateZ(Math.PI / 2)]), '#3b4045', { metal: .1, rough: .8, eop: .25, cast: false });
