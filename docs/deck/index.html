@@ -18,13 +18,13 @@
 <meta property="og:title" content="巡檢螺絲車｜期末專題互動簡報">
 <meta property="og:description" content="工業影像檢測與分析期末專題：YOLO 即時找螺絲，看到一顆逼一聲。14 頁互動簡報，3D 比賽車與計數示意。">
 <meta property="og:url" content="https://kungmengchien.uk/screw-inspection-car/deck/">
-<meta property="og:image" content="https://kungmengchien.uk/screw-inspection-car/deck/og.jpg?v=1166301640">
+<meta property="og:image" content="https://kungmengchien.uk/screw-inspection-car/deck/og.jpg?v=4089f5d3b0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/NotoSansTC-sub.woff2?v=44bb28164e" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/NotoSansTC-sub.woff2?v=75439f0415" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/NotoSansTC-sub.woff2?v=44bb28164e) format("woff2")}
+@font-face{font-family:"Noto Sans TC";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/NotoSansTC-sub.woff2?v=75439f0415) format("woff2")}
 @font-face{font-family:"Roboto Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/RobotoMono-sub.woff2?v=fac626f007) format("woff2")}
 :root{
   --bg:#f4f3ef; --ink:#24272A; --muted:#5d6873; --line:#d8d3c8; --blue:#24272A; --blue2:#C9CBC8; --cold:#2f7dc0;
@@ -84,6 +84,8 @@ html,body{height:100%;background:#1A1C1E;overflow:hidden;font-family:"Noto Sans 
 .pt span{display:block;font-size:23px;color:#3b4853;line-height:1.55}
 .pt.on{border-left-color:var(--accent);background:linear-gradient(90deg,var(--acc2),rgba(253,233,218,0))}
 .pt.on b{color:var(--deep)}
+.xc{font-size:19px;color:#3b4853;line-height:1.45}
+.xc b{color:var(--deep)}
 .row{display:flex;gap:22px;align-items:stretch}
 .col{display:flex;flex-direction:column;gap:14px;flex:1;min-width:0}
 .grow{flex:1;min-height:0}
@@ -176,6 +178,8 @@ html,body{height:100%;background:#1A1C1E;overflow:hidden;font-family:"Noto Sans 
 #chap.fly .bg{opacity:0;transition:opacity .6s}
 #chap.fly .ck,#chap.fly .cl{opacity:0}
 #chap.fly .cn{transition:transform .75s cubic-bezier(.65,0,.25,1),color .75s}
+.flow{position:relative;height:345px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fa{fill:none;stroke:#7d8790;stroke-width:2}
 #stage.srcon [data-src]{cursor:pointer}
 #stage.srcon .tb tr[data-src].vis:hover td{background:#fff6ee}
@@ -426,6 +430,8 @@ html,body{height:100%;background:#1A1C1E;overflow:hidden;font-family:"Noto Sans 
 #stage{touch-action:manipulation;-webkit-user-select:none;-webkit-touch-callout:none}
 .ld{font-size:26px;color:#50555a;padding:10px 4px}
 #stage.L-cover #gl{-webkit-mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%)}
+.camrow.pad canvas{width:244px;height:137px;border:7px solid #2b2e31;border-radius:11px;box-sizing:content-box;box-shadow:0 0 0 1px #0f1112}
+#stage.L-cover #model{overflow:visible;border-radius:0}
 </style>
 <script type="importmap">
 {"imports": {"three": "./vendor/three.module.min.js?v=4741164ade", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.min.js?v=e553229795"}}
@@ -681,7 +687,8 @@ function addObj(p, obj, mat, color, op = 1) {
 
 const IMG = {"car": "img/car.webp?v=2e1a61e50b", "grout": "img/grout.webp?v=fc43735805", "grout_c": "img/grout_c.webp?v=75bb47139d", "labels": "img/labels.webp?v=baf732efd1", "poster": "img/poster.webp?v=8d2bad1b6c", "sheet": "img/sheet.webp?v=74b56d73e6", "std_1": "img/std_1.webp?v=00fa0035cd", "std_2": "img/std_2.webp?v=2e5daf11e2", "std_3": "img/std_3.webp?v=755f8574ac", "std_4": "img/std_4.webp?v=a75708334e", "std_5": "img/std_5.webp?v=fe78338539", "std_6": "img/std_6.webp?v=5028e06168", "tilt_1": "img/tilt_1.webp?v=5aa22a3c59", "tilt_2": "img/tilt_2.webp?v=90ba755647", "tilt_3": "img/tilt_3.webp?v=89a6a5e930", "tilt_4": "img/tilt_4.webp?v=2124cb8009", "tilt_5": "img/tilt_5.webp?v=4552668608", "tilt_6": "img/tilt_6.webp?v=07e59b4590", "two": "img/two.webp?v=4d5b095a56"};
 /* =====================================================================
-   3D 場景：1 單位 = 2 cm；車沿 x 方向走。車固定在原點，地面往後捲，畫面一直跟著車。
+   3D 場景：1 單位 = 2 cm；車沿 x 方向走。平常車在原點、地面往後捲，鏡頭跟著車；
+   fix = 1 時改成鏡頭定在平板旁，車自己開走。平板固定在起點旁邊，用一條長 USB 線接到車上的相機。
    示意模型：螺絲放大約 1.5 倍才看得清楚；偵測框是照幾何位置畫的，不是真的跑模型。
    ===================================================================== */
 const U = 2, BG = '#dedbd2';                          // cm／單位
@@ -713,9 +720,9 @@ function envTexture() {
 function setupScene3(S) {
   const sc = S.scene3; sc.background = new THREE.Color(BG); sc.fog = new THREE.Fog(BG, 85, 210); sc.environment = envTexture();
   const hemi = new THREE.HemisphereLight(0xffffff, 0xa59c8b, .75); hemi.position.set(0, 0, 1); sc.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff6e6, 2.1); key.position.set(18, -26, 44); key.castShadow = true; key.shadow.mapSize.set(1536, 1536);
+  const key = new THREE.DirectionalLight(0xfff6e6, 2.1); key.position.set(...LDIR); key.castShadow = true; key.shadow.mapSize.set(1536, 1536);
   Object.assign(key.shadow.camera, { left: -30, right: 30, top: 28, bottom: -28, near: 8, far: 110 }); key.shadow.camera.updateProjectionMatrix();
-  key.shadow.bias = -.0006; key.shadow.normalBias = .03; sc.add(key, key.target);
+  key.shadow.bias = -.0006; key.shadow.normalBias = .03; sc.add(key, key.target); S.key = key;
 }
 
 /* 10 個物體：間隔 30 cm。順序照 12/15 正式比賽錄影的先後（c 粉筆、s 螺絲） */
@@ -725,9 +732,9 @@ function runItems() {
   const R = rng(5); let k = 0, c = 0;
   return [...ORDER].map((t, i) => ({ t, x: 30 * (i + 1), y: (R() - .5) * 3, a: t === 's' ? 78 + R() * 26 : 74 + R() * 34, n: t === 's' ? ++k : 0, conf: t === 's' ? CONF[k - 1] : CONFC[c++] }));
 }
-const pairItems = () => [{ t: 's', x: 30, y: 1.2, a: 48, n: 5, conf: 86 }, { t: 's', x: 52, y: -2.6, a: 128, n: 6, conf: 92 }];
+const pairItems = () => [{ t: 's', x: 150, y: 1.2, a: 48, n: 5, conf: 86 }, { t: 's', x: 172, y: -2.6, a: 128, n: 6, conf: 92 }];
 const SL = 5.6, CL = 9;                                 // 螺絲、粉筆長度 cm
-const soloItem = () => [{ t: 's', x: 0, y: 0, a: 90, n: 1, conf: 88 }];
+const soloItem = () => [{ t: 's', x: 120, y: 0, a: 90, n: 1, conf: 88 }];
 const hw = o => { const L = (o.t === 's' ? SL : CL) / 2, a = o.a * Math.PI / 180, W2 = .8; return [Math.abs(Math.cos(a)) * L + W2, Math.abs(Math.sin(a)) * L + W2]; };   // 框的半寬、半高 cm
 
 function screwGeo() {
@@ -739,8 +746,8 @@ function screwGeo() {
   });
 }
 function buildFloor(S) {
-  const t = new THREE.CanvasTexture(floorCv()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(360 * U / TILE, 300 * U / TILE);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(360, 300), new THREE.MeshStandardMaterial({ map: t, roughness: .42, metalness: 0, envMapIntensity: .5 })); m.receiveShadow = true; S.world.add(m); S.floorT = t;
+  const t = new THREE.CanvasTexture(floorCv()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(880 * U / TILE, 700 * U / TILE);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(880, 700), new THREE.MeshStandardMaterial({ map: t, roughness: .42, metalness: 0, envMapIntensity: .5 })); m.receiveShadow = true; S.world.add(m); S.floorT = t;
 }
 function frameGeo(o) { const [a, b] = hw(o), bar = .13, A = a / U + .2, B = b / U + .2; return mergeG([boxG(-A, A, -B, -B + bar, .02, .08), boxG(-A, A, B - bar, B, .02, .08), boxG(-A, -A + bar, -B, B, .02, .08), boxG(A - bar, A, -B, B, .02, .08)]); }
 function buildItems(S) {
@@ -757,6 +764,76 @@ function buildItems(S) {
     if (o.t === 's') { sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex(o.n), transparent: true, toneMapped: false })); sp.scale.set(2.3, 2.3, 1); sp.position.set(0, 0, 4); g.add(sp); }
     S.itemG.push({ g, rot, fr, ring, sp, ringT: 9 });
   }
+}
+/* ---------- 平板和長 USB 線 ---------- */
+const PADX = -64, PADY = 23, PADZ = 5.6, LEAN = .33, COIL = [-25, 16.4, 3.1];    // 平板在起點旁（cm、單位）；多的線在平板前面繞幾圈（中心 x、y、半徑，單位）
+const LDIR = [18, -26, 44];                              // 主光源方向，平板的影子照這個方向畫
+/* 管子：每一圈 M+1 點，形狀每次重算；u 沿著長度，給光點用 */
+function ropeGeo(N, M) {
+  const g = new THREE.BufferGeometry(), n = (N + 1) * (M + 1), ix = [];
+  for (const [k, d] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * d), d).setUsage(THREE.DynamicDrawUsage));
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+  g.setIndex(ix); g.userData = { N, M }; return g;
+}
+function ropeSet(g, P, r, pitch) {
+  const { N, M } = g.userData, ps = g.attributes.position.array, ns = g.attributes.normal.array, uv = g.attributes.uv.array;
+  let nx = 0, ny = 0, nz = 1, L = 0, q = 0, w = 0;
+  for (let i = 0; i <= N; i++) {
+    const p = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2]; const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+    if (i) L += Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]);
+    const d = nx * tx + ny * ty + nz * tz; nx -= d * tx; ny -= d * ty; nz -= d * tz; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+    const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+    for (let j = 0; j <= M; j++) {
+      const t = j / M * TAU, c = Math.cos(t), e = Math.sin(t), X = nx * c + bx * e, Y = ny * c + by * e, Z = nz * c + bz * e;
+      ns[q] = X; ns[q + 1] = Y; ns[q + 2] = Z; ps[q] = p[0] + X * r; ps[q + 1] = p[1] + Y * r; ps[q + 2] = p[2] + Z * r; q += 3; uv[w++] = L / pitch; uv[w++] = j / M;
+    }
+  }
+  for (const k of ['position', 'normal', 'uv']) g.attributes[k].needsUpdate = true;
+}
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+/* 地上那一段：位置只看世界座標，車開過去線就留在原地；靠近平板時收進線圈 */
+const wire = x => lerp(COIL[1] - COIL[2], 14.2 + 2.5 * Math.sin(x / 13.5 + .6) + 1.0 * Math.sin(x / 5.9 + 2.1), smooth((x - COIL[0]) / 18));
+const RN = [46, 14, 120, 90];                            // 車上、垂到地面、地上、線圈到平板，各切幾段
+function padPort(S) { const s = S.yaw < 0 ? 1 : -1, c = Math.cos(S.yaw) * s, e = Math.sin(S.yaw) * s; return { p: [PADX / U + 7.05 * c, PADY + 7.05 * e, PADZ], d: [c, e] }; }
+function buildRope(S) {
+  const Y = 10, up = new THREE.CatmullRomCurve3([[-1.6, .4, 16.9], [-3.4, 3, 18.3], [-2.9, 7, 16.4], [-1.3, Y + .9, 12], [-2.4, Y + 1.5, 7.2], [-5.4, Y + 1.2, 4.5], [-9.0, Y + 1.2, 3.7]].map(V3));
+  S.ropeA = up.getSpacedPoints(RN[0]).map(v => [v.x, v.y, v.z]);
+  /* 線圈（世界座標）→ 平板側邊的插孔 */
+  const q = [], port = padPort(S), [cx, cy, cr] = COIL, turns = 2.7;
+  for (let i = 1; i <= 34; i++) { const u = i / 34, t = -Math.PI / 2 - u * turns * TAU, r = cr * (1 + .1 * Math.sin(u * 9) - .06 * u); q.push(V3([cx + .5 * Math.sin(u * 7) + r * Math.cos(t), cy + .35 * Math.sin(u * 5) + r * Math.sin(t), .22 + .42 * u])); }
+  const [px, py, pz] = port.p, [dx, dy] = port.d;
+  q.push(V3([px + dx * 3.2, py + dy * 3.2, 1.7]), V3([px + dx * 2.5, py + dy * 2.5, pz - 1]), V3([px + dx * 1.2, py + dy * 1.2, pz]), V3([px, py, pz]));
+  S.ropeC = new THREE.CatmullRomCurve3(q, false, 'centripetal').getSpacedPoints(RN[3]).map(v => [v.x, v.y, v.z]);
+  const n = RN.reduce((a, b) => a + b, 0) + 1, cab = part(S, 'cable'), g = ropeGeo(n, 6);
+  const tx = canvasTex(256, 4, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); const e = x.createLinearGradient(0, 0, w * .1, 0); e.addColorStop(0, '#000'); e.addColorStop(.6, '#ffa800'); e.addColorStop(1, '#000'); x.fillStyle = e; x.fillRect(0, 0, w * .1, h); });
+  tx.wrapS = THREE.RepeatWrapping; S.ropeT = tx;
+  S.ropeM = addMesh(cab, g, '#15171a', { rough: .6, metal: 0, edges: false, emap: tx, ei: 0 }); S.ropeM.frustumCulled = false;
+}
+function setRope(S) {
+  const r = S.run, car = r.x / U, xc = COIL[0], xt = Math.max(car - 15, xc + 3), P = S.ropeA.slice(), e = P[P.length - 1];
+  const T = [xt - car, wire(xt), .2], sl = (wire(xt + .1) - wire(xt - .1)) / .2, b1 = [e[0] - 3.4, e[1] + .1, e[2] - .3], b2 = [T[0] + 3.6, T[1] + sl * 3.6, .2];
+  for (let i = 1; i <= RN[1]; i++) { const t = i / RN[1], u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; P.push([0, 1, 2].map(k => a * e[k] + b * b1[k] + c * b2[k] + d * T[k])); }
+  for (let i = 1; i <= RN[2]; i++) { const x = lerp(xt, xc, i / RN[2]); P.push([x - car, wire(x), .2]); }
+  for (const c of S.ropeC) P.push([c[0] - car, c[1], c[2]]);
+  S.ropeP = P; ropeSet(S.ropeM.geometry, P, S.ropeR || .2, 40);
+}
+/* 平板：網頁版在上面跑；螢幕朝向 yaw（0 是朝跑道側面） */
+function buildPad(S) {
+  const tb = part(S, 'tablet', { pos: [PADX / U, PADY, 0] }); tb.spin.rotation.z = S.yaw;
+  const g = new THREE.Group(); g.position.set(0, 0, PADZ); g.rotation.x = -LEAN; tb.spin.add(g);
+  addMesh(tb, rbox([-7, 7, -.17, .17, -4.9, 4.9], { r: .75, bv: .07, axis: 'y' }), '#2b2e31', { parent: g, metal: .55, rough: .36, eop: .3, cast: false });
+  S.tcv = document.createElement('canvas'); S.tcv.width = 640; S.tcv.height = 440; S.ttx = new THREE.CanvasTexture(S.tcv); S.ttx.colorSpace = THREE.SRGBColorSpace; S.ttx.anisotropy = 8;
+  addMesh(tb, new THREE.PlaneGeometry(13.2, 9.08).rotateX(Math.PI / 2).translate(0, -.19, 0), '#000000', { parent: g, emap: S.ttx, ei: 1.05, edges: false, cast: false, rough: .3 });
+  /* 折疊保護套：前緣一道擋條、底片、後面斜撐 */
+  const by = -4.9 * Math.sin(LEAN), bk = new THREE.Shape(); bk.moveTo(by + 7.6, .3); bk.lineTo(1.2, 6.6); bk.lineTo(1.55, 6.75); bk.lineTo(by + 8.1, .3); bk.closePath();
+  addMesh(tb, mergeG([boxG(-6.9, 6.9, by - .9, by + 8.2, 0, .3), boxG(-6.9, 6.9, by - .9, by - .45, .3, .8), extY(bk, -6.9, 6.9).rotateZ(Math.PI / 2)]), '#3b4045', { metal: .1, rough: .8, eop: .25, cast: false });
+  /* 影子：平板四個角照光源方向投到地面 */
+  const C4 = [[-7, -4.9], [7, -4.9], [7, 4.9], [-7, 4.9]].map(([x, z]) => { const v = new THREE.Vector3(x * 1.12, 0, z * 1.12).applyAxisAngle(new THREE.Vector3(1, 0, 0), -LEAN).add(V3([0, 0, PADZ])).applyAxisAngle(new THREE.Vector3(0, 0, 1), S.yaw); return [v.x - LDIR[0] * v.z / LDIR[2], v.y - LDIR[1] * v.z / LDIR[2], .03]; });
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(C4.flat(), 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); sg.setIndex([0, 1, 2, 0, 2, 3]);
+  const st = cached('padsh', () => canvasTex(128, 96, (x, w, h) => { x.fillStyle = x.shadowColor = '#1a150c'; x.shadowBlur = 11; for (let i = 0; i < 3; i++) x.fillRect(15, 14, w - 30, h - 28); }));
+  const sm = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), sh = new THREE.Mesh(sg, sm); sh.renderOrder = 1;
+  tb.root.add(sh); tb.mats.push({ fill: sm, base: new THREE.Color('#ffffff'), op: .42, keepColor: true, noDepth: true });
 }
 const CAMZ = 15.6, CAMX = 0;                            // 鏡頭離地約 30 cm
 function buildCar(S) {
@@ -789,17 +866,7 @@ function buildCar(S) {
   addMesh(cam, rbox([-2.6, 2.6, -.85, .85, CAMZ, CAMZ + 1.5], { r: .75, bv: .25, axis: 'x', seg: 6 }), '#2b2f33', { metal: .2, rough: .38, eop: .3 });
   addMesh(cam, cyl(.62, .2, 'z', [CAMX, 0, CAMZ - .06], 28), '#0c0e10', { metal: .6, rough: .12, edges: false });
   addMesh(cam, cyl(.32, .22, 'z', [CAMX, 0, CAMZ - .1], 24), '#28506e', { metal: .9, rough: .05, edges: false });
-  /* USB 線：從相機沿支架回到平板 */
-  const cab = part(S, 'cable');
-  const cv = new THREE.CatmullRomCurve3([[-1.6, .4, 16.9], [-3.4, 3, 18.3], [-2.9, 7, 16.4], [-1.2, Y + .8, 12], [-2.6, Y + 1.9, 7], [-7.6, Y + 5.6, 3.2], [-10, Y + 8, 1.0], [-11.4, Y + 9.8, 1.7], [-12.4, Y + 10.4, 4.4]].map(V3));
-  addMesh(cab, new THREE.TubeGeometry(cv, 70, .17, 8), '#17191b', { rough: .7, edges: false });
-  /* 平板：網頁版在上面跑 */
-  const tb = part(S, 'tablet', { pos: [-19, Y + 8, 0] }); tb.spin.rotation.z = .36;
-  const g = new THREE.Group(); g.position.set(0, 0, 7.4); g.rotation.x = -.26; tb.spin.add(g);
-  addMesh(tb, rbox([-7, 7, -.22, .22, -4.9, 4.9], { r: .6, bv: .08, axis: 'y' }), '#2b2e31', { parent: g, metal: .5, rough: .4, eop: .3 });
-  S.tcv = document.createElement('canvas'); S.tcv.width = 640; S.tcv.height = 440; S.ttx = new THREE.CanvasTexture(S.tcv); S.ttx.colorSpace = THREE.SRGBColorSpace; S.ttx.anisotropy = 8;
-  addMesh(tb, new THREE.PlaneGeometry(13.1, 9).rotateX(Math.PI / 2).translate(0, -.24, 0), '#000000', { parent: g, emap: S.ttx, ei: 1.05, edges: false, cast: false, rough: .3 });
-  addMesh(tb, mergeG([boxG(-3.4, 3.4, .4, 4.6, 0, .4), boxG(-.5, .5, 1.2, 1.7, .3, 7.2)]), '#3d4247', { metal: .4, eop: .25 });
+  buildRope(S); buildPad(S);
   /* 鏡頭看到的範圍 */
   const cone = part(S, 'cone'); const a = S.vw / U / 2, b = a * 9 / 16, top = [CAMX, 0, CAMZ - .1], c4 = [[-a, -b, .05], [a, -b, .05], [a, b, .05], [-a, b, .05]], pos = [];
   for (let i = 0; i < 4; i++) pos.push(...top, ...c4[i], ...c4[(i + 1) % 4]);
@@ -813,18 +880,22 @@ function buildCar(S) {
   const dim = part(S, 'dim'); addMesh(dim, mergeG([boxG(-a - 1.6, -a - 1.45, -.07, .07, 0, CAMZ), boxG(-a - 2.4, -a - .6, -.07, .07, 0, .14), boxG(-a - 2.4, -a - .6, -.07, .07, CAMZ - .14, CAMZ), boxG(-a - .7, -2.7, -.05, .05, CAMZ - .1, CAMZ)]), RED, { edges: false, cast: false, rough: .6, metal: 0 });
 }
 /* ---------- 計數規則：和程式相同（連續 3 張、框離邊緣 5%、隔 0.8 秒） ---------- */
+const FADE = .45;                                      // 跑完一趟：畫面淡出、回起點、再淡入
 function runReset(S, x0 = -26) {
-  S.run = { x: x0, t: 0, fa: 0, st: S.items.map(() => ({ n: 0, beep: false, t: 0 })), count: S.base0 || 0, last: -9, lock: false, empty: 9, log: '', flash: 0, hold: 0 };
+  S.run = { x: x0, t: 0, fa: 0, st: S.items.map(() => ({ n: 0, beep: false, t: 0 })), count: S.base0 || 0, last: -9, lock: false, empty: 9, log: '', flash: 0, hold: 0, fi: 0 };
   S.items.forEach((o, i) => { if (o.x < x0 - 6) { S.run.st[i].beep = o.t === 's'; if (o.t === 's') S.run.count++; } });
   S.itemG && S.itemG.forEach(g => g.ringT = 9);
 }
+let GLO = 1;                                           // 3D 畫面目前的不透明度
 let AC = null, SNDON = false;                          // 逼聲：預設關；打開後整份簡報都有效
 function setSnd(on) { SNDON = on; try { if (on && navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } if (on) beepSound(); }   // playback：iPad 靜音時也聽得到
 function beepSound() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 1500; o.type = 'square'; g.gain.setValueAtTime(.07, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0008, AC.currentTime + .16); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .17); } catch (e) { } }
 const inView = (S, i) => { const o = S.items[i], d = o.x - S.run.x; return Math.abs(d) - hw(o)[0] < S.vw / 2 ? d : null; };
 function runStep(S, dt) {
-  const r = S.run, V = S.speed || 13; if (r.hold > 0) { r.hold -= dt; if (r.hold <= 0) runReset(S, S.x0 ?? -26); return; }
-  r.x += V * dt; r.t += dt; r.flash = Math.max(0, r.flash - dt); r.fa += dt;
+  const r = S.run, V = S.speed || 13; if (r.fi > 0) r.fi -= dt;
+  if (r.hold > 0) { r.hold -= dt; if (r.hold <= 0) { runReset(S, S.x0 ?? -26); S.run.fi = FADE; } return; }
+  r.x += S.params.stop ? clamp(S.params.stop - r.x, 0, V * dt) : V * dt;   // stop：開到這裡就停住
+  r.t += dt; r.flash = Math.max(0, r.flash - dt); r.fa += dt;
   const F = S.fdt || (S.params.stage === 4 ? .35 : .05);   // 每秒 20 張；追蹤那一步和第 6 頁放慢，才看得到 1/3 → 2/3 → 3/3
   while (r.fa >= F) {
     r.fa -= F; let any = false;
@@ -839,7 +910,7 @@ function runStep(S, dt) {
     });
     r.empty = any ? 0 : r.empty + F; if (r.empty >= .5) r.lock = false;
   }
-  if (r.x > S.items[S.items.length - 1].x + (S.tail ?? 30)) r.hold = 2.6;
+  if (r.x > S.items[S.items.length - 1].x + (S.tail ?? 30)) r.hold = S.holdT;
 }
 /* ---------- 鏡頭畫面（2D） ---------- */
 function drawCam(x, w, h, S) {
@@ -882,45 +953,58 @@ function drawTablet(S) {
   for (let i = 0; i < 6; i++) { const X = 22 + i * 101; x.strokeStyle = i < n ? YEL : '#63686c'; x.lineWidth = i < n ? 3 : 1.5; x.setLineDash(i < n ? [] : [6, 5]); x.strokeRect(X, 330, 91, 84); x.setLineDash([]); if (i < n) { x.fillStyle = '#b9ad97'; x.fillRect(X + 2, 332, 87, 80); x.save(); x.translate(X + 45, 372); x.rotate(.12 * (i - 2)); x.fillStyle = '#7c5c22'; x.fillRect(-3, -20, 6, 40); x.fillRect(-8, -22, 16, 5); x.restore(); x.strokeStyle = YEL; x.strokeRect(X + 30, 346, 30, 52); } x.fillStyle = i < n ? INK : '#8b9094'; x.font = '700 18px "Roboto Mono",monospace'; x.textAlign = 'left'; x.fillText(String(i + 1), X + 8, 347); }
   S.ttx.needsUpdate = true;
 }
-const CAMV = (extra = '') => `<div class="camrow"><canvas id="camv" width="512" height="288"></canvas><div class="cs"><div class="cb"><b id="cn">0</b><span>/ 6 聲</span></div><div class="cl" id="cst"></div><div class="cg" id="clog"></div>${extra}</div></div>`;
-const STG = ['', '鏡頭拍到的畫面', '分成 screw 和 other', '粉筆不算，只留螺絲', '同一顆累計張數（放慢）', '逼聲＋存圖'];
+const CAMV = (pad = 1, extra = '') => `<div class="camrow${pad ? ' pad' : ''}"><canvas id="camv" width="512" height="288"></canvas><div class="cs"><div class="cb"><b id="cn">0</b><span>/ 6 聲</span></div><div class="cl" id="cst"></div><div class="cg" id="clog"></div>${extra}</div></div>`;
+const STG = ['', 'iPad 收到的畫面', '分成 screw 和 other', '粉筆不算，只留螺絲', '同一顆累計張數（放慢）', '逼聲＋存圖'];
 
 const SCENES = {};
 SCENES.runway = (o = {}) => ({
-  params: { go: 1, stage: 5, cone: 1, dim: 0, tab: 1, seek: '', rule: 'track', all: 0, ang: 90 },
-  discrete: ['go', 'stage', 'seek', 'rule'],
+  params: { go: 1, stage: 5, cone: 1, dim: 0, fix: 0, fov: 36, flow: 0, far: 0, stop: 0, seek: '', rule: 'track', all: 0, ang: 90 },
+  discrete: ['go', 'stage', 'seek', 'rule', 'fix', 'fov', 'stop'],
   controls: o.controls,
   labels: {
     cam: { p: 'cam', at: [-2.4, -.4, CAMZ + 1], dx: -46, dy: -40, t: 'USB 相機（Brio 105）', s: '架在車側，往下拍' },
     h30: { p: 'dim', at: S => [-(S.vw / U / 2) - 1.5, 0, 7.5], dx: -26, dy: 30, t: '離地約 30 cm' },
-    car: { p: 'car', at: [-5.4, 4.6, .6], dx: 14, dy: 58, t: '遙控車', s: '規則：每秒約 10 cm' },
-    tab: { p: 'tablet', at: [0, 1.2, 12.2], dx: 26, dy: -40, t: 'iPad 開網頁版', s: '比賽用的版本' },
+    car: { p: 'car', at: [-5.4, 4.6, .6], dx: -8, dy: 66, t: '遙控車', s: '規則：每秒約 10 cm' },
+    tab: { p: 'tablet', at: S => [1.6 * Math.sin(-S.yaw), 1.6 * Math.cos(S.yaw), 10.3], dx: 26, dy: -40, t: 'iPad 開網頁版', s: '比賽用的版本' },
+    usb: { p: 'cable', at: S => { const c = S.run.x / U, x = Math.min(4, c - 17); return [x - c, wire(x), .3]; }, dx: 34, dy: 52, t: '一條長 USB 線', s: '把相機畫面送到 iPad' },
+    usb2: { p: 'cable', at: S => S.ropeP[27], dx: -30, dy: 20, t: '一條長 USB 線', s: '接到旁邊的 iPad' },
     view: { p: 'cone', at: S => [-S.vw / U / 2, -S.vw / U / 2 * 9 / 16, 0], dx: 16, dy: 40, t: '鏡頭看到的範圍', hot: 1 },
     scr: { p: 'items', at: S => [(S.items[0].x - S.run.x) / U, S.items[0].y / U, .8], dx: 26, dy: 62, t: '螺絲 6 顆', hot: 1 },
     chk: { p: 'items', at: S => [(S.items[1].x - S.run.x) / U, S.items[1].y / U, .8], dx: 40, dy: 52, t: '粉筆 4 支' }
   },
   build(S) {
-    S.items = o.solo ? soloItem() : o.pair ? pairItems() : runItems(); S.vw = o.vw || 32; S.speed = o.speed; S.x0 = o.x0; S.tail = o.tail; S.base0 = o.base0; S.margin = o.margin; S.lowbox = o.lowbox; S.fdt = o.fdt;
-    buildFloor(S); buildItems(S); buildCar(S); runReset(S, o.solo ? 0 : o.x0 ?? -26); S.tt = 9;
+    S.items = o.solo ? soloItem() : o.pair ? pairItems() : runItems(); S.vw = o.vw || 32; S.speed = o.speed; S.x0 = o.x0; S.tail = o.tail; S.base0 = o.base0; S.margin = o.margin; S.lowbox = o.lowbox; S.fdt = o.fdt; S.yaw = o.yaw ?? -1.08; S.fixV = S.fixA = S.fixB = 0; S.fovV = S.fovA = S.fovB = 36; S.tk = 1; S.holdT = o.hold ?? 2.6;
+    buildFloor(S); buildItems(S); buildCar(S); runReset(S, o.solo ? 120 : o.x0 ?? -26); S.tt = 9;
   },
-  onParam(S, k, v) { if (k === 'seek' && v !== '') runReset(S, parseFloat(v)); if (k === 'rule') runReset(S, S.x0 ?? -26); },
+  enter(S) { S.ent = true; },
+  onParam(S, k, v) { if (k === 'fix') S.fixB = v; if (k === 'fov') S.fovB = v; if (k === 'seek' && v !== '') runReset(S, parseFloat(v)); if (k === 'rule') runReset(S, S.x0 ?? -26); },
   update(S, dt) {
     const pr = S.params, P = S.parts;
     if (o.solo) { const it = S.items[0]; it.a = pr.ang; S.itemG[0].rot.rotation.z = (it.a - 90) * Math.PI / 180; if (S.fa !== it.a) { S.fa = it.a; S.itemG[0].fr.geometry.dispose(); S.itemG[0].fr.geometry = frameGeo(it); } if (S.lowbox) S.itemG[0].fr.material.color.set(S.lowbox(S) ? RED : '#ffcf00'); }
     else if (pr.go) runStep(S, dt);
-    P.cone.alpha = pr.cone; P.dim.alpha = pr.dim; P.tablet.alpha = P.cable.alpha = pr.tab;
-    const r = S.run; S.floorT.offset.x = (r.x / TILE) % 1;
+    P.cone.alpha = pr.cone; P.dim.alpha = pr.dim;
+    const r = S.run, tk = tw.active ? tw.k : 1; S.floorT.offset.x = (r.x / TILE) % 1;
+    /* 鏡頭跟車（0）或定在平板旁（1），跟著運鏡一起切換 */
+    if (S.ent) { S.ent = false; S.fixV = S.fixA = S.fixB; S.fovV = S.fovA = S.fovB; }
+    else { if (tk < S.tk) { S.fixA = S.fixV; S.fovA = S.fovV; } const e = ease(tk); S.fixV = lerp(S.fixA, S.fixB, e); S.fovV = lerp(S.fovA, S.fovB, e); }
+    S.tk = tk; if (camera.fov !== S.fovV) { camera.fov = S.fovV; camera.updateProjectionMatrix(); }
+    const sh = S.fixV * (r.x - PADX) / U, w = Math.max(pr.far, S.fixV); S.world.position.x = sh; S.key.position.x = LDIR[0] + sh; S.key.target.position.x = sh;
+    S.scene3.fog.near = lerp(85, 230, w); S.scene3.fog.far = lerp(210, 520, w);
+    P.tablet.base.x = (PADX - r.x) / U; S.ropeR = lerp(.17, .2, w);
+    if (S.rk !== r.x + S.ropeR * 1e5) { S.rk = r.x + S.ropeR * 1e5; setRope(S); }
+    S.ropeM.material.emissiveIntensity = Math.max(pr.flow, S.fixV) * 1.7; S.ropeT.offset.x = (S.ropeT.offset.x - dt * .9) % 1;
+    const op = r.hold > 0 ? clamp(r.hold / FADE, 0, 1) : clamp(1 - r.fi / FADE, 0, 1); if (GLO !== op) { GLO = op; glc.style.opacity = op; }
     for (const w of S.wheels) w.rotation.y = r.x / U / 2.1;
     S.items.forEach((it, i) => {
-      const g = S.itemG[i], d = (it.x - r.x) / U; g.g.position.set(d, it.y / U, 0); g.rot.scale.setScalar(1 + pr.all * .9); g.g.visible = Math.abs(d) < 175;
+      const g = S.itemG[i], d = (it.x - r.x) / U; g.g.position.set(d, it.y / U, 0); g.rot.scale.setScalar(1 + pr.all * .9); g.g.visible = Math.abs(d) < 220;
       const v = inView(S, i) !== null && P.items.vis > .5, scr = it.t === 's';
       g.fr.visible = o.solo ? true : (v && pr.stage >= 2 && (scr || pr.stage === 2));
-      if (g.sp) g.sp.visible = !o.solo && r.st[i].beep && pr.stage >= 5;
+      if (g.sp) { g.sp.visible = !o.solo && r.st[i].beep && pr.stage >= 5; g.sp.scale.setScalar(2.3 * (1 + .22 * w)); }
       if (g.ringT < 1.2) { g.ringT += dt; const e = g.ringT / 1.2; g.ring.scale.setScalar(1 + 6.5 * e); g.ring.material.opacity = Math.max(0, 1 - e); g.ring.visible = pr.stage >= 5; } else g.ring.visible = false;
     });
-    const sk = r.x.toFixed(2) + '|' + pr.all.toFixed(2) + '|' + (o.solo ? pr.ang.toFixed(1) : ''); if (S.shk !== sk) { S.shk = sk; SH.dirty = true; }
+    const sk = r.x.toFixed(2) + '|' + sh.toFixed(2) + '|' + pr.all.toFixed(2) + '|' + (o.solo ? pr.ang.toFixed(1) : ''); if (S.shk !== sk) { S.shk = sk; SH.dirty = true; }
     S.tt += dt; if (S.tt > .066 && !FAST) {
-      S.tt = 0; if (pr.tab > .1) drawTablet(S);
+      S.tt = 0; if (S.fixV > .02 || o.pad) drawTablet(S);
       const c = $('camv'); if (c) {
         drawCam(c.getContext('2d'), c.width, c.height, S); const n = $('cn'), nc = !(pr.stage >= 5 || o.pair); if (n) { n.textContent = r.count; n.closest('.cs').classList.toggle('nc', nc); }
         const cs = $('cst'); if (cs) cs.textContent = o.pair ? (pr.rule === 'blank' ? '畫面空白 0.5 秒才解鎖' : '追蹤每一顆（放慢）') : STG[pr.stage];
@@ -941,11 +1025,13 @@ const CAM = {
   main: { cam: [13, -44, 25], tgt: [-1.5, 3, 6.5] },
   low: { cam: [-17, -38, 15], tgt: [0, 2, 7.5] },
   all: { cam: [-53, -27, 23], tgt: [6, -.5, 5.6] },
-  cover: { cam: [9, -58, 29], tgt: [-4.5, 5, 6.8] },
   item: { cam: [6, -23, 16], tgt: [0, .5, 3.6] },
-  tab: { cam: [-4, -37, 20], tgt: [-8.5, 8, 7.4] },
+  pad: { cam: [-86, -4, 39], tgt: [17, 13.5, 10.5], dur: 2.1 },   // 從平板這邊往跑道看
+  back: { cam: [66, -14, 30], tgt: [-14, 4, 5], dur: 1.9 },       // 從車子前面往回看，編號排在後面
+  hero: { cam: [66, 23, 33], tgt: [-14, 11, 8.5] },               // 封面、結尾：同樣往回看，平板在右後方
   top: { cam: [.5, -21, 31], tgt: [.5, .5, 1.5] },
 };
+const PADSHOT = { fix: 1, fov: 25 }, HERO = { fov: 33, far: 1, flow: 1 };   // 平板鏡頭：定在平板旁、用長鏡頭
 const QR_SITE = `<svg viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="網站 QR code"><path fill="#24272A" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM11 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM22 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM24 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM0 11h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM2 13h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM26 15h1v1h-1zM31 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM0 19h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM32 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM14 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM32 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM23 23h1v1h-1zM29 23h1v1h-1zM31 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM28 29h1v1h-1zM31 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM28 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z"/></svg>`;
 const MEM = [['龔孟謙', '組長｜程式、報告'], ['林旻燕', '副組長｜標註、報告'], ['周大凱', '取像、測試'], ['劉榮邦', '程式、測試'], ['余舒云', '標註、報告'], ['黃梓祐', '取像、標註'], ['林怡萱', '標註、測試'], ['鄭楷諺', '取像、測試']];
 const SND = { type: 'tog', get: () => SNDON, set: setSnd, on: '逼聲：開', off: '逼聲：關' };
@@ -1020,7 +1106,8 @@ const DECK = {
   content: `<div class="cv"><div class="cv-k">工業影像檢測與分析｜期末專題報告</div>
   <h1>巡檢螺絲車</h1><div class="s">YOLO 即時找螺絲，看到一顆逼一聲</div>
   <div class="cvm"><b>四智四丙　第 2 組</b><p>組長 龔孟謙　副組長 林旻燕</p><p>周大凱　劉榮邦　余舒云</p><p>黃梓祐　林怡萱　鄭楷諺</p></div></div>`,
-  steps: [{ set: { seek: '70' }, ...CAM.cover }] },
+  sopt: { x0: -8, hold: 6, pad: 1, yaw: 1.8 },
+  steps: [{ set: { ...HERO, seek: '-8' }, ...CAM.hero }] },
 
 /* ---------- 2 任務 ---------- */
 { st: 1, sg: 'A', kick: '任務', title: '只對螺絲逼聲，全程剛好 6 聲', scene: 'runway', sopt: { controls: [SND] },
@@ -1029,10 +1116,10 @@ const DECK = {
     + `<div class="score" data-s="4"><div><b>60 分</b><span>6 聲裡 5 聲是螺絲</span></div><div><b>+30</b><span>6 聲全對</span></div><div><b>+10</b><span>自動不重複＋自動存圖</span></div></div>`,
   param: CAMV(),
   steps: [
-    { set: { go: 0, seek: '10', cone: 0, tab: 0, stage: 1, all: 1 }, ...CAM.all, lab: ['scr', 'chk', 'car'] },
-    { set: { go: 0, seek: '89', dim: 1, stage: 1, tab: 0 }, ...CAM.low, lab: ['cam', 'h30', 'view'] },
-    { set: { seek: '12', tab: 0 }, ...CAM.item },
-    { set: { seek: '100' }, ...CAM.tab, lab: ['tab'] },
+    { set: { go: 0, seek: '22', cone: 0, stage: 1, all: 1 }, ...CAM.all, lab: ['scr', 'chk', 'car'] },
+    { set: { go: 0, seek: '89', dim: 1, stage: 1 }, ...CAM.low, lab: ['cam', 'h30', 'view'] },
+    { set: { seek: '-4' }, ...CAM.item },
+    { set: { ...PADSHOT, seek: '44' }, ...CAM.pad, lab: ['tab', 'usb'] },
     { set: { seek: '132' }, ...CAM.main },
   ] },
 
@@ -1042,12 +1129,12 @@ const DECK = {
   <div class="ver" data-s="5"><div class="y"><b>網頁版（比賽用）</b><span>iPad 接車上的相機，開網頁就能跑</span></div><div><b>Python 版（備案）</b><span>筆電接相機；同一個模型、同一套規則</span></div></div>`,
   param: CAMV(),
   steps: [
-    { set: { stage: 1, seek: '14', tab: 0 }, ...CAM.item, lab: ['view'] },
-    { set: { stage: 2, seek: '27', tab: 0 }, ...CAM.item },
-    { set: { stage: 3, seek: '46', tab: 0 }, ...CAM.item },
-    { set: { stage: 4, seek: '66', tab: 0 }, ...CAM.item },
+    { set: { stage: 1, seek: '14', flow: 1 }, ...CAM.low, lab: ['view', 'usb2'] },
+    { set: { stage: 2, seek: '27' }, ...CAM.item },
+    { set: { stage: 3, seek: '46' }, ...CAM.item },
+    { set: { stage: 4, seek: '66' }, ...CAM.item },
     { set: { stage: 5, seek: '98' }, ...CAM.main },
-    { set: { stage: 5, seek: '132' }, ...CAM.tab, lab: ['tab'] },
+    { set: { ...PADSHOT, stage: 5, seek: '167' }, ...CAM.pad, lab: ['tab', 'usb'] },
   ] },
 
 /* ---------- 4 訓練 ---------- */
@@ -1068,16 +1155,16 @@ const DECK = {
   steps: [{}, {}, {}, {}, {}] },
 
 /* ---------- 6 不重複計數 ---------- */
-{ st: 4, sg: 'E', kick: '不重複計數', title: '追蹤每一顆螺絲', scene: 'runway', params: { tab: 0 },
-  sopt: { pair: true, x0: 4, tail: 22, base0: 4, speed: 9, fdt: .3, margin: true, controls: [{ type: 'seg', key: 'rule', opts: [['track', '追蹤'], ['blank', '空白 0.5 秒解鎖']] }, SND] },
+{ st: 4, sg: 'E', kick: '不重複計數', title: '追蹤每一顆螺絲', scene: 'runway',
+  sopt: { pair: true, x0: 124, tail: 22, base0: 4, speed: 9, fdt: .3, margin: true, controls: [{ type: 'seg', key: 'rule', opts: [['track', '追蹤'], ['blank', '空白 0.5 秒解鎖']] }, SND] },
   content: `<div class="top6"><div class="one only" data-on="0"><span>同一顆螺絲會出現在很多張畫面裡</span><b>只能逼 <em>1</em> 聲</b></div>
    <div class="two6 only" data-on="1-5"><div class="ph">${im('two', '兩顆螺絲同時在畫面裡')}</div><div class="q1"><b>第 5 顆還沒離開，<br>第 6 顆就進來了</b><span>等畫面空白 0.5 秒才解鎖，<br>第 6 顆會漏算</span></div></div></div>
    <div class="rules"><div data-s="2" data-on="2"><i>1</i><p>前後張<b>最近的框</b><br>當成同一顆</p></div><div data-s="3" data-on="3"><i>2</i><p>連續看到 <b>3 張</b>才逼</p></div><div data-s="4" data-on="4"><i>3</i><p>框要離畫面邊緣 <b>5%</b> 以上</p></div><div data-s="5" data-on="5"><i>4</i><p>兩聲至少隔 <b>0.8 秒</b><br>2 秒內原地重現不重算</p></div></div>`,
-  param: CAMV(),
+  param: CAMV(0),
   steps: [
-    { set: { stage: 5, seek: '4' }, ...CAM.top },
-    { set: { stage: 5, rule: 'blank', seek: '4.0' }, ...CAM.top },
-    { set: { stage: 5, seek: '4' }, ...CAM.top }, { ...CAM.top }, { ...CAM.top },
+    { set: { stage: 5, seek: '124' }, ...CAM.top },
+    { set: { stage: 5, rule: 'blank', seek: '124.0' }, ...CAM.top },
+    { set: { stage: 5, seek: '124' }, ...CAM.top }, { ...CAM.top }, { ...CAM.top },
     { ...CAM.top }] },
 
 /* ---------- 7 影片排練 ---------- */
@@ -1101,11 +1188,11 @@ const DECK = {
    <div class="two2"><div data-s="3" data-on="3"><b class="n">4／4 次</b><span>兩支影片，原本、轉 90° 各跑一次，<br>都剛好 6 聲</span></div><div class="lim2" data-s="4" data-on="4"><b>限制</b><span>這是電腦模擬，<br>不是真的把螺絲橫著放</span></div></div>`,
   param: `<div class="camrow"><canvas id="camv" width="512" height="288"></canvas><div class="cs"><div class="cl">這個角度，單張抓到</div><div class="cb"><b id="rt">99%</b></div><div class="cl" id="ra"></div></div></div>`,
   steps: [
-    { set: { ang: 83, tab: 0, go: 0 }, ...CAM.item },
-    { set: { ang: 45, tab: 0, go: 0 }, ...CAM.item },
-    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item },
-    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item },
-    { set: { ang: 7, tab: 0, go: 0 }, ...CAM.item }] },
+    { set: { ang: 83, go: 0 }, ...CAM.item },
+    { set: { ang: 45, go: 0 }, ...CAM.item },
+    { set: { ang: 7, go: 0 }, ...CAM.item },
+    { set: { ang: 7, go: 0 }, ...CAM.item },
+    { set: { ang: 7, go: 0 }, ...CAM.item }] },
 
 /* ---------- 10 速度 ---------- */
 { st: 6, sg: 'I', kick: '速度', title: 'iPad 網頁版每秒 20～22 張',
@@ -1131,19 +1218,20 @@ const DECK = {
   content: `<div class="cc"><div data-s="0" data-on="0"><b>0 次</b><p>驗收時粉筆被當成螺絲<small>老師的 screw.pt 是 20 次</small></p></div><div data-s="1" data-on="1"><b>6／6</b><p>正式比賽 6 聲全是螺絲<small>兩支影片也都剛好 6 聲</small></p></div><div data-s="2" data-on="2"><b>20～22</b><p>iPad 每秒處理張數<small>規格是每秒 20 張以上</small></p></div></div>
    <div class="nx2" data-s="3"><h4>還可以改進</h4><p><i>1</i>實際量車速，讓存圖上的距離更準</p><p><i>2</i>補拍橫躺的螺絲和斜的地磚縫，再訓練</p></div>`,
   param: CAMV(),
-  steps: [{ set: { seek: '46', tab: 0 }, ...CAM.item }, { set: { seek: '236' }, ...CAM.main }, { set: { seek: '252' }, ...CAM.tab, lab: ['tab'] }, { set: { seek: '282', go: 0 }, ...CAM.main }] },
+  steps: [{ set: { seek: '40', stop: 62 }, ...CAM.item }, { set: { seek: '222', stop: 288, fov: 28, far: 1 }, ...CAM.back }, { set: { ...PADSHOT, seek: '282', go: 0 }, ...CAM.pad, lab: ['tab'] }, { set: { ...PADSHOT, seek: '282.0', go: 0 }, ...CAM.pad }] },
 
 /* ---------- 14 組員 ---------- */
 { kind: 'cover', scene: 'runway', st: 7, noSay: true, noTag: true, endt: '組員與分工',
   content: `<div class="cv end"><div class="cv-k">四智四丙　第 2 組</div><h1>謝謝聆聽</h1><div class="mem">${MEM.map(([n, r]) => `<div><b>${n}</b><span>${r}</span></div>`).join('')}</div>
    <div class="endrow"><div class="qr">${QR_SITE}</div><div class="qrcap"><b>掃我開網站試玩</b><br>kungmengchien.uk/screw-inspection-car</div></div></div>`,
-  steps: [{ set: { seek: '282', go: 0 }, ...CAM.cover }] },
+  sopt: { pad: 1, yaw: 1.8 },
+  steps: [{ set: { ...HERO, seek: '328', go: 0 }, ...CAM.hero }] },
 ] };
 /* 第 9 頁面板的數字跟著角度走 */
 { const S = DECK.slides[8]; S.sopt.tick = s => { const a = $('rt'), b = $('ra'), r = rate(s); if (a) { a.textContent = r[2] + '%'; a.classList.toggle('low', r[1] < 90); } if (b) b.textContent = `螺絲和水平夾 ${r[0]}`; }; }
 
 const SAY = [["老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。"], ["先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。", "相機架在車側往下拍，我們量到離地大約 30 公分。", "看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。", "每一聲都要存一張有框和時間的圖。", "計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。"], ["我們的系統分成五步。第一步是相機取像。", "第二步用 YOLO 偵測，分成螺絲和粉筆兩類。", "第三步篩選，只留信心 0.5 以上的螺絲。", "第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。", "第五步逼聲、存圖，再寫一行 CSV 紀錄。", "同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。"], ["訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。", "標註分三步：先用老師的 screw.pt 自動框螺絲，", "再用模板追蹤補上粉筆的框，", "最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。", "模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。"], ["為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。", "精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。", "我們的精準度是 98.1%，召回率是 100%。", "老師的 screw.pt 是 48.7% 和 36.5%。", "最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。"], ["同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。", "老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。", "所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；", "連續看到 3 張才逼；", "框要離畫面邊緣 5% 以上；", "兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。"], ["比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。", "下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。", "最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。"], ["左邊的圖是沒看過的螺絲。", "門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。", "門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。", "右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。", "所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。"], ["我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。", "斜的和直的幾乎都抓得到。", "但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。", "不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。", "要說明的是，這是電腦模擬，不是把螺絲真的橫著放。"], ["速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。", "iPad 網頁版沒錄螢幕時，每秒 22.6 張。", "正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。", "筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。", "所以比賽用 iPad，筆電當備案。"], ["12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。", "結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。", "右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。"], ["比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。", "網站可以播放實拍影片看逼聲，", "也可以開鏡頭即時偵測。", "點開存圖，會看到當下的時間和信心；", "結束後，可以下載總表圖。", "影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。"], ["總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。", "第二，正式比賽剛好 6 聲，全部都是螺絲。", "第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。", "還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。"], ["這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。"]];
-const NOTES = [{"slide": 1, "secs": 20, "script": "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。", "head": "", "tail": "", "ps": [[[0, "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。"]]], "qa": [], "memo": ["怎麼講：上台前先確認投影是第 1 頁，全組站好再開口。講完按下一步。"]}, {"slide": 2, "secs": 50, "script": "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。相機架在車側往下拍，我們量到離地大約 30 公分。\n看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。每一聲都要存一張有框和時間的圖。\n計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。\n（交棒）接下來請大凱介紹系統怎麼運作。", "head": "", "tail": "（交棒）接下來請大凱介紹系統怎麼運作。", "ps": [[[0, "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。"], [1, "相機架在車側往下拍，我們量到離地大約 30 公分。"]], [[2, "看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。"], [3, "每一聲都要存一張有框和時間的圖。"]], [[4, "計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。"]]], "qa": [], "memo": ["怎麼講：先講四條規則，再講最下面的計分。「剛好 6 聲」講慢一點，後面每一頁都在回答它。", "操作：想讓大家聽逼聲，按 3D 畫面右下的「逼聲：關」，再按一次關掉。", "規則簡報寫離地約 15 cm，實際車上量到約 30 cm，被問就說是用尺量的。"]}, {"slide": 3, "secs": 50, "script": "（接棒）謝謝孟謙，我是周大凱。\n我們的系統分成五步。第一步是相機取像。第二步用 YOLO 偵測，分成螺絲和粉筆兩類。第三步篩選，只留信心 0.5 以上的螺絲。第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。第五步逼聲、存圖，再寫一行 CSV 紀錄。\n同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。\n（交棒）模型是怎麼訓練的，請梓祐說明。", "head": "（接棒）謝謝孟謙，我是周大凱。", "tail": "（交棒）模型是怎麼訓練的，請梓祐說明。", "ps": [[[0, "我們的系統分成五步。第一步是相機取像。"], [1, "第二步用 YOLO 偵測，分成螺絲和粉筆兩類。"], [2, "第三步篩選，只留信心 0.5 以上的螺絲。"], [3, "第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。"], [4, "第五步逼聲、存圖，再寫一行 CSV 紀錄。"]], [[5, "同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。"]]], "qa": [], "memo": ["怎麼講：五步由上到下，一步一步指；右邊的鏡頭畫面會跟著每一步變。最後指下面兩格，說明比賽用的是網頁版。"]}, {"slide": 4, "secs": 50, "script": "（接棒）謝謝大凱，我是黃梓祐。\n訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。\n標註分三步：先用老師的 screw.pt 自動框螺絲，再用模板追蹤補上粉筆的框，最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。\n模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。\n（交棒）訓練完的效果，請舒云說明。", "head": "（接棒）謝謝大凱，我是黃梓祐。", "tail": "（交棒）訓練完的效果，請舒云說明。", "ps": [[[0, "訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。"]], [[1, "標註分三步：先用老師的 screw.pt 自動框螺絲，"], [2, "再用模板追蹤補上粉筆的框，"], [3, "最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。"]], [[4, "模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。"]]], "qa": [], "memo": ["怎麼講：先指左邊的大圖，說明標註怎麼做。再由上到下講右邊的數字，不用每個都唸。"]}, {"slide": 5, "secs": 50, "script": "（接棒）謝謝梓祐，我是余舒云。\n為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。\n精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。\n我們的精準度是 98.1%，召回率是 100%。老師的 screw.pt 是 48.7% 和 36.5%。\n最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。\n（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "head": "（接棒）謝謝梓祐，我是余舒云。", "tail": "（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "ps": [[[0, "為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。"]], [[1, "精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。"]], [[2, "我們的精準度是 98.1%，召回率是 100%。"], [3, "老師的 screw.pt 是 48.7% 和 36.5%。"]], [[4, "最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。"]]], "qa": [], "memo": ["怎麼講：先用一句話解釋精準度和召回率，再看圖。最後指右邊「20 → 0」，這是本頁重點。", "「53 框對 52」：模型框了 53 個，其中 52 個是對的。「52 顆全框到」是 70 張畫面裡共有 52 個螺絲框，不是 52 顆不同的螺絲。"]}, {"slide": 6, "secs": 50, "script": "（接棒）謝謝舒云，我是劉榮邦。\n同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。\n老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。\n所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；連續看到 3 張才逼；框要離畫面邊緣 5% 以上；兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。", "head": "（接棒）謝謝舒云，我是劉榮邦。", "tail": "", "ps": [[[0, "同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。"]], [[1, "老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。"]], [[2, "所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；"], [3, "連續看到 3 張才逼；"], [4, "框要離畫面邊緣 5% 以上；"], [5, "兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。"]]], "qa": [], "memo": ["怎麼講：先指照片裡的兩個圈，讓大家看到兩顆同時在畫面裡。再依序講下面四條規則。", "操作：3D 畫面右下可以切換「追蹤」和「空白 0.5 秒解鎖」；追蹤會數到 6，空白解鎖只數到 5。"]}, {"slide": 7, "secs": 60, "script": "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。\n上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。\n下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。\n最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。\n（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "head": "", "tail": "（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "ps": [[[0, "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。"]], [[0, "上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。"]], [[1, "下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。"]], [[2, "最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。"]]], "qa": [], "memo": ["怎麼講：上排、下排、最下面，分三段講。「最終模型看過標準版」一定要講，不要省略。", "時間是影片播放的秒數。標準版第 1 聲在 0.1 秒，因為影片一開始螺絲就在畫面裡。"]}, {"slide": 8, "secs": 45, "script": "（接棒）謝謝榮邦，我是林怡萱。\n左邊的圖是沒看過的螺絲。門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。\n右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。\n所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。", "head": "（接棒）謝謝榮邦，我是林怡萱。", "tail": "", "ps": [[[0, "左邊的圖是沒看過的螺絲。"], [1, "門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。"], [2, "門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。"]], [[3, "右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。"]], [[4, "所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。"]]], "qa": [], "memo": ["怎麼講：先講左圖：門檻太高會漏。再講右邊：門檻太低會多逼。"]}, {"slide": 9, "secs": 50, "script": "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。\n斜的和直的幾乎都抓得到。但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。\n不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。\n要說明的是，這是電腦模擬，不是把螺絲真的橫著放。\n（交棒）接下來請楷諺說明速度和正式比賽。", "head": "", "tail": "（交棒）接下來請楷諺說明速度和正式比賽。", "ps": [[[0, "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。"]], [[1, "斜的和直的幾乎都抓得到。"], [2, "但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。"]], [[3, "不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。"]], [[4, "要說明的是，這是電腦模擬，不是把螺絲真的橫著放。"]]], "qa": [], "memo": ["怎麼講：數字最多的一頁，只講兩成、3 張、4 次就好。最後的限制要講：這是電腦模擬。", "操作：3D 畫面右下可以切換螺絲角度，不按也可以。", "19% 是 96 張裡抓到 18 張。4 次＝兩支影片 × 原本和轉 90 度各一次。", "轉 90 度後真正接近橫躺的只有 1 顆（約 3 度），另外兩顆約 16 度，不要說成「每一顆都橫躺過」。"]}, {"slide": 10, "secs": 45, "script": "（接棒）謝謝怡萱，我是鄭楷諺。\n速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。\niPad 網頁版沒錄螢幕時，每秒 22.6 張。正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。\n筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。所以比賽用 iPad，筆電當備案。", "head": "（接棒）謝謝怡萱，我是鄭楷諺。", "tail": "", "ps": [[[0, "速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。"]], [[1, "iPad 網頁版沒錄螢幕時，每秒 22.6 張。"], [2, "正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。"]], [[3, "筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。"], [4, "所以比賽用 iPad，筆電當備案。"]]], "qa": [], "memo": ["怎麼講：先指紅色虛線，說明規格是 20 張。再由左到右比三根長條。", "22.6 張是 12/15 下午另一趟，沒有記錄用的是哪一個相機，不要說成 Brio 105。"]}, {"slide": 11, "secs": 60, "script": "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。\n結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。\n右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。\n（交棒）最後請旻燕介紹我們的網站，並做總結。", "head": "", "tail": "（交棒）最後請旻燕介紹我們的網站，並做總結。", "ps": [[[0, "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。"]], [[1, "結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。"]], [[2, "右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。"]]], "qa": [], "memo": ["怎麼講：全場最重要的結果，講慢一點。先指照片，再指下面四格，最後指右邊的總表圖。", "分數還沒公布的話，只說 6 聲全對，不要自己報分數。", "總表圖上的 dist 是用規則車速算的，見 Q13。"]}, {"slide": 12, "secs": 50, "script": "（接棒）謝謝楷諺，我是林旻燕。\n比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。\n網站可以播放實拍影片看逼聲，也可以開鏡頭即時偵測。點開存圖，會看到當下的時間和信心；結束後，可以下載總表圖。\n影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。", "head": "（接棒）謝謝楷諺，我是林旻燕。", "tail": "", "ps": [[[0, "比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。"]], [[1, "網站可以播放實拍影片看逼聲，"], [2, "也可以開鏡頭即時偵測。"], [3, "點開存圖，會看到當下的時間和信心；"], [4, "結束後，可以下載總表圖。"]], [[5, "影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。"]]], "qa": [], "memo": ["怎麼講：只介紹，不現場操作。講到最後指 QR code，停兩秒讓大家掃。"]}, {"slide": 13, "secs": 50, "script": "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。第二，正式比賽剛好 6 聲，全部都是螺絲。第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。\n還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。", "head": "", "tail": "", "ps": [[[0, "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。"], [1, "第二，正式比賽剛好 6 聲，全部都是螺絲。"], [2, "第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。"]], [[3, "還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。"]]], "qa": [], "memo": ["怎麼講：三張卡片由上到下，各講一句。改進兩點照實講，不用再解釋細節。"]}, {"slide": 14, "secs": 20, "script": "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。", "head": "", "tail": "", "ps": [[[0, "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。"]]], "qa": [], "memo": ["怎麼講：不用逐一唸名字。講完請全組一起鞠躬，由龔孟謙主持提問。"]}];
+const NOTES = [{"slide": 1, "secs": 20, "script": "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。", "head": "", "tail": "", "ps": [[[0, "老師、各位同學好，我們是第 2 組，題目是「巡檢螺絲車」。遙控車開過跑道，車上的相機往下拍，YOLO 在每張畫面裡找螺絲，看到一顆就逼一聲，並存一張圖。"]]], "qa": [], "memo": ["怎麼講：上台前先確認投影是第 1 頁，全組站好再開口。講完按下一步。"]}, {"slide": 2, "secs": 50, "script": "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。相機架在車側往下拍，我們量到離地大約 30 公分。\n看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。每一聲都要存一張有框和時間的圖。\n計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。\n（交棒）接下來請大凱介紹系統怎麼運作。", "head": "", "tail": "（交棒）接下來請大凱介紹系統怎麼運作。", "ps": [[[0, "先說明比賽規則。跑道上有 6 顆螺絲和 4 支粉筆，遙控車大約每秒 10 公分直線開過去。"], [1, "相機架在車側往下拍，我們量到離地大約 30 公分。"]], [[2, "看到螺絲要逼一聲，全程剛好 6 聲，粉筆不能逼。"], [3, "每一聲都要存一張有框和時間的圖。"]], [[4, "計分方式是：6 聲裡有 5 聲是螺絲，就有 60 分；6 聲全對再加 30；自動不重複加上自動存圖，再加 10。"]]], "qa": [], "memo": ["怎麼講：先講四條規則，再講最下面的計分。「剛好 6 聲」講慢一點，後面每一頁都在回答它。", "操作：想讓大家聽逼聲，按 3D 畫面右下的「逼聲：關」，再按一次關掉。", "規則簡報寫離地約 15 cm，實際車上量到約 30 cm，被問就說是用尺量的。"]}, {"slide": 3, "secs": 50, "script": "（接棒）謝謝孟謙，我是周大凱。\n我們的系統分成五步。第一步是相機取像。第二步用 YOLO 偵測，分成螺絲和粉筆兩類。第三步篩選，只留信心 0.5 以上的螺絲。第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。第五步逼聲、存圖，再寫一行 CSV 紀錄。\n同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。\n（交棒）模型是怎麼訓練的，請梓祐說明。", "head": "（接棒）謝謝孟謙，我是周大凱。", "tail": "（交棒）模型是怎麼訓練的，請梓祐說明。", "ps": [[[0, "我們的系統分成五步。第一步是相機取像。"], [1, "第二步用 YOLO 偵測，分成螺絲和粉筆兩類。"], [2, "第三步篩選，只留信心 0.5 以上的螺絲。"], [3, "第四步追蹤，判斷前後畫面裡是不是同一顆，同一顆只算一次。"], [4, "第五步逼聲、存圖，再寫一行 CSV 紀錄。"]], [[5, "同一個模型、同一套規則，我們做成兩個版本。比賽用的是網頁版，iPad 接車上的 USB 相機，打開網頁就能跑。筆電上的 Python 版是備案。"]]], "qa": [], "memo": ["怎麼講：五步由上到下，一步一步指；右邊的鏡頭畫面會跟著每一步變。最後指下面兩格，說明比賽用的是網頁版。", "畫面：最後一步，鏡頭會沿著 USB 線退到 iPad 旁邊；平板放著不動，車子自己往前開。"]}, {"slide": 4, "secs": 50, "script": "（接棒）謝謝大凱，我是黃梓祐。\n訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。\n標註分三步：先用老師的 screw.pt 自動框螺絲，再用模板追蹤補上粉筆的框，最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。\n模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。\n（交棒）訓練完的效果，請舒云說明。", "head": "（接棒）謝謝大凱，我是黃梓祐。", "tail": "（交棒）訓練完的效果，請舒云說明。", "ps": [[[0, "訓練資料全部來自跑道的實拍影片，長度 106 秒，我們每秒抽 3 張。"]], [[1, "標註分三步：先用老師的 screw.pt 自動框螺絲，"], [2, "再用模板追蹤補上粉筆的框，"], [3, "最後一張一張用眼睛檢查，框不確定的就不用。最後留下 242 張，有 156 個螺絲框、87 個粉筆框。"]], [[4, "模型從老師的 screw.pt 接著訓練，多加一類 other 代表粉筆，總共訓練 60 回合。"]]], "qa": [], "memo": ["怎麼講：先指左邊的大圖，說明標註怎麼做。再由上到下講右邊的數字，不用每個都唸。"]}, {"slide": 5, "secs": 50, "script": "（接棒）謝謝梓祐，我是余舒云。\n為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。\n精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。\n我們的精準度是 98.1%，召回率是 100%。老師的 screw.pt 是 48.7% 和 36.5%。\n最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。\n（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "head": "（接棒）謝謝梓祐，我是余舒云。", "tail": "（交棒）接下來請榮邦說明，怎麼讓同一顆螺絲只逼一聲。", "ps": [[[0, "為了公平，我們另外訓練一個測試用的模型，故意不讓它看最後 2 顆螺絲和直放的粉筆，再用這 70 張畫面考它。"]], [[1, "精準度是「框出來的有多少是對的」，召回率是「該找到的有多少被找到」。規格是兩個都要 80% 以上。"]], [[2, "我們的精準度是 98.1%，召回率是 100%。"], [3, "老師的 screw.pt 是 48.7% 和 36.5%。"]], [[4, "最大的差別在粉筆。老師的模型只學過螺絲，有 20 次把粉筆當成螺絲；我們把粉筆一起訓練之後，是 0 次。"]]], "qa": [], "memo": ["怎麼講：先用一句話解釋精準度和召回率，再看圖。最後指右邊「20 → 0」，這是本頁重點。", "「53 框對 52」：模型框了 53 個，其中 52 個是對的。「52 顆全框到」是 70 張畫面裡共有 52 個螺絲框，不是 52 顆不同的螺絲。"]}, {"slide": 6, "secs": 50, "script": "（接棒）謝謝舒云，我是劉榮邦。\n同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。\n老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。\n所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；連續看到 3 張才逼；框要離畫面邊緣 5% 以上；兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。", "head": "（接棒）謝謝舒云，我是劉榮邦。", "tail": "", "ps": [[[0, "同一顆螺絲會連續出現在很多張畫面裡，但只能逼一聲。"]], [[1, "老師建議的做法是畫面空白 0.5 秒才解鎖。但是大家看這張圖，第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，這樣會漏算。"]], [[2, "所以我們改用追蹤，規則有四條：前後張最近的框當成同一顆；"], [3, "連續看到 3 張才逼；"], [4, "框要離畫面邊緣 5% 以上；"], [5, "兩聲至少隔 0.8 秒，算過的螺絲 2 秒內在原地重現也不重算。"]]], "qa": [], "memo": ["怎麼講：先指照片裡的兩個圈，讓大家看到兩顆同時在畫面裡。再依序講下面四條規則。", "操作：3D 畫面右下可以切換「追蹤」和「空白 0.5 秒解鎖」；追蹤會數到 6，空白解鎖只數到 5。"]}, {"slide": 7, "secs": 60, "script": "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。\n上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。\n下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。\n最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。\n（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "head": "", "tail": "（交棒）信心門檻為什麼選 0.5，請怡萱說明。", "ps": [[[0, "比賽前，我們用 Python 版把兩支影片從頭跑到尾，中途不按任何鍵。"]], [[0, "上排是標準版，剛好 6 聲。不過最終模型看過這支影片，所以這裡驗證的是程式流程。"]], [[1, "下排是歪斜版，鏡頭是斜的，模型從來沒看過，也剛好 6 聲，而且都是螺絲，粉筆都沒有逼。"]], [[2, "最容易認錯的是斜的地磚縫。車停住後，它有時會被當成螺絲，但都貼在畫面邊緣，被邊緣 5% 和連續 3 張這兩條規則擋掉了。"]]], "qa": [], "memo": ["怎麼講：上排、下排、最下面，分三段講。「最終模型看過標準版」一定要講，不要省略。", "時間是影片播放的秒數。標準版第 1 聲在 0.1 秒，因為影片一開始螺絲就在畫面裡。"]}, {"slide": 8, "secs": 45, "script": "（接棒）謝謝榮邦，我是林怡萱。\n左邊的圖是沒看過的螺絲。門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。\n右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。\n所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。", "head": "（接棒）謝謝榮邦，我是林怡萱。", "tail": "", "ps": [[[0, "左邊的圖是沒看過的螺絲。"], [1, "門檻 0.3 到 0.5，精準度都是 98.1%，召回率都是 100%。"], [2, "門檻再往上就開始漏，到 0.8 時，召回率只剩 32.7%。"]], [[3, "右邊是歪斜影片的逼聲數。門檻 0.3 和 0.4 會被地磚縫多逼一聲，變成 7 聲；0.5 以上才剛好 6 聲。"]], [[4, "所以我們選 0.5，兩邊都有餘裕。這個數字寫在規劃書裡，比賽當天沒有改。"]]], "qa": [], "memo": ["怎麼講：先講左圖：門檻太高會漏。再講右邊：門檻太低會多逼。"]}, {"slide": 9, "secs": 50, "script": "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。\n斜的和直的幾乎都抓得到。但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。\n不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。\n要說明的是，這是電腦模擬，不是把螺絲真的橫著放。\n（交棒）接下來請楷諺說明速度和正式比賽。", "head": "", "tail": "（交棒）接下來請楷諺說明速度和正式比賽。", "ps": [[[0, "我們也想知道，螺絲橫躺時認不認得出來。我們把 12 顆螺絲的畫面每 15 度轉一次，再加上鏡像，總共測了 576 張。"]], [[1, "斜的和直的幾乎都抓得到。"], [2, "但接近橫躺時，單張只有大約兩成抓得到，因為訓練資料裡沒有橫的螺絲。"]], [[3, "不過計數只需要連續 3 張。兩支影片原本跑一次、整支轉 90 度再跑一次，4 次都剛好 6 聲。"]], [[4, "要說明的是，這是電腦模擬，不是把螺絲真的橫著放。"]]], "qa": [], "memo": ["怎麼講：數字最多的一頁，只講兩成、3 張、4 次就好。最後的限制要講：這是電腦模擬。", "操作：3D 畫面右下可以切換螺絲角度，不按也可以。", "19% 是 96 張裡抓到 18 張。4 次＝兩支影片 × 原本和轉 90 度各一次。", "轉 90 度後真正接近橫躺的只有 1 顆（約 3 度），另外兩顆約 16 度，不要說成「每一顆都橫躺過」。"]}, {"slide": 10, "secs": 45, "script": "（接棒）謝謝怡萱，我是鄭楷諺。\n速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。\niPad 網頁版沒錄螢幕時，每秒 22.6 張。正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。\n筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。所以比賽用 iPad，筆電當備案。", "head": "（接棒）謝謝怡萱，我是鄭楷諺。", "tail": "", "ps": [[[0, "速度的規格是每秒處理 20 張以上，包含等相機送畫面的時間，就是圖上的紅色虛線。"]], [[1, "iPad 網頁版沒錄螢幕時，每秒 22.6 張。"], [2, "正式比賽時同時錄了螢幕，平均還有 20.2 張，兩次都過門檻。"]], [[3, "筆電本身一秒能處理 36.8 張，但在暗的地方，相機會自動拉長曝光、少送畫面，整條流程只剩 17.5 張。"], [4, "所以比賽用 iPad，筆電當備案。"]]], "qa": [], "memo": ["怎麼講：先指紅色虛線，說明規格是 20 張。再由左到右比三根長條。", "22.6 張是 12/15 下午另一趟，沒有記錄用的是哪一個相機，不要說成 Brio 105。"]}, {"slide": 11, "secs": 60, "script": "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。\n結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。\n右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。\n（交棒）最後請旻燕介紹我們的網站，並做總結。", "head": "", "tail": "（交棒）最後請旻燕介紹我們的網站，並做總結。", "ps": [[[0, "12 月 15 號是我們的正式比賽。左邊是比賽車，相機架在車側往下拍。我們用 iPad 開網頁版，接車上的相機，跑道上有 6 顆螺絲和 4 支黃色粉筆。"]], [[1, "結果剛好逼 6 聲，6 聲都是螺絲，信心在 0.80 到 0.86 之間。4 支粉筆一聲都沒有逼。"]], [[2, "右邊是跑完後網頁自動做的總表圖，每一聲的存圖都在上面，可以逐張確認框的位置和時間。"]]], "qa": [], "memo": ["怎麼講：全場最重要的結果，講慢一點。先指照片，再指下面四格，最後指右邊的總表圖。", "分數還沒公布的話，只說 6 聲全對，不要自己報分數。", "總表圖上的 dist 是用規則車速算的，見 Q13。"]}, {"slide": 12, "secs": 50, "script": "（接棒）謝謝楷諺，我是林旻燕。\n比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。\n網站可以播放實拍影片看逼聲，也可以開鏡頭即時偵測。點開存圖，會看到當下的時間和信心；結束後，可以下載總表圖。\n影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。", "head": "（接棒）謝謝楷諺，我是林旻燕。", "tail": "", "ps": [[[0, "比賽用的程式就是這個網站，打開網址就能用，不用安裝。左邊是正式比賽時 iPad 的畫面：黃框是螺絲，右邊的大數字是逼聲次數，下面會排出每一聲的存圖。"]], [[1, "網站可以播放實拍影片看逼聲，"], [2, "也可以開鏡頭即時偵測。"], [3, "點開存圖，會看到當下的時間和信心；"], [4, "結束後，可以下載總表圖。"]], [[5, "影片和鏡頭畫面都不會上傳，全部在自己的瀏覽器裡計算。大家可以掃右邊的 QR code 試玩。"]]], "qa": [], "memo": ["怎麼講：只介紹，不現場操作。講到最後指 QR code，停兩秒讓大家掃。"]}, {"slide": 13, "secs": 50, "script": "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。第二，正式比賽剛好 6 聲，全部都是螺絲。第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。\n還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。", "head": "", "tail": "", "ps": [[[0, "總結三點。第一，我們訓練的模型分得出螺絲和粉筆，驗收時粉筆誤認是 0 次。"], [1, "第二，正式比賽剛好 6 聲，全部都是螺絲。"], [2, "第三，iPad 網頁版每秒處理 20 到 22 張，達到規格。"]], [[3, "還可以改進的有兩點：一是實際量車速，讓存圖上的距離更準；二是補拍橫躺的螺絲和斜的地磚縫，再訓練一次。"]]], "qa": [], "memo": ["怎麼講：三張卡片由上到下，各講一句。改進兩點照實講，不用再解釋細節。"]}, {"slide": 14, "secs": 20, "script": "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。", "head": "", "tail": "", "ps": [[[0, "這是我們每個人的分工。我們的報告到這裡，謝謝老師和各位同學，有問題歡迎發問。"]]], "qa": [], "memo": ["怎麼講：不用逐一唸名字。講完請全組一起鞠躬，由龔孟謙主持提問。"]}];
 const QA = [{"g": "題號和《全組講稿》相同", "q": "為什麼要自己訓練，不直接用老師的 screw.pt？", "a": "老師的模型只學過螺絲，粉筆一樣細長就會認錯。同一批 70 張畫面，它有 20 次把粉筆當成螺絲。我們把粉筆標成 other 一起訓練，變成 0 次。", "tag": 0, "src": "余舒云", "pg": [5]}, {"g": "題號和《全組講稿》相同", "q": "為什麼用 YOLOv8n？影像為什麼縮到 320？", "a": "n 是 YOLOv8 裡最小的版本，算得快，iPad 也跑得動。影像縮小會更快，螺絲在畫面裡夠大，縮到 320 還認得出來。我們沒有和更大的模型做完整比較。", "tag": 1, "src": "劉榮邦", "pg": [3, 4, 10]}, {"g": "題號和《全組講稿》相同", "q": "規則寫離地 15 公分，你們 30 公分，會影響辨識嗎？", "a": "我們比過螺絲在畫面裡的大小。都換算成 1280 像素寬，訓練影片的螺絲長邊約 128 像素，比賽時約 145 像素，差不多大，所以沒有重新訓練。比賽結果也是 6 聲全對。", "tag": 0, "src": "周大凱", "pg": [2, 11]}, {"g": "題號和《全組講稿》相同", "q": "只有 242 張訓練畫面，夠嗎？", "a": "對這條跑道夠用：沒看過的 70 張畫面，精準度 98.1%、召回率 100%，歪斜影片和正式比賽也都剛好 6 聲。但換了地板、光線或螺絲種類，就不保證，要再補資料。", "tag": 0, "src": "黃梓祐", "pg": [4, 5, 7, 11]}, {"g": "題號和《全組講稿》相同", "q": "驗收用的模型和比賽用的模型一樣嗎？", "a": "不一樣。驗收用的模型故意不看最後 2 顆螺絲和直放的粉筆，成績才公平。比賽用的模型是用全部 242 張訓練的。比賽用的模型另外用沒看過的歪斜影片測試，也剛好 6 聲。", "tag": 0, "src": "余舒云", "pg": [5, 7]}, {"g": "題號和《全組講稿》相同", "q": "IoU ≥ 0.5 是什麼意思？", "a": "IoU 是兩個框重疊的面積，除以兩個框合起來的面積。完全重合是 1，沒有重疊是 0。規則要求 0.5 以上，代表框的位置夠準才算對。", "tag": 0, "src": "余舒云", "pg": [2, 5]}, {"g": "題號和《全組講稿》相同", "q": "為什麼不照建議，用畫面空白 0.5 秒來解鎖？", "a": "實拍時第 5 顆還沒離開，第 6 顆就進來了，畫面不會空白，第 6 顆會漏算。改成追蹤後，兩支影片和正式比賽都剛好 6 聲。", "tag": 0, "src": "劉榮邦", "pg": [6]}, {"g": "題號和《全組講稿》相同", "q": "車子開快一點，會不會漏掉？", "a": "要連續看到 3 張才逼，每秒 20 張的話大約是 0.15 秒。比賽時每個物體大約 6 秒才通過畫面，所以餘裕很大。車速太快會讓畫面變糊，這部分沒有測過。", "tag": 1, "src": "劉榮邦", "pg": [6, 10, 11]}, {"g": "題號和《全組講稿》相同", "q": "門檻 0.5 是怎麼決定的？可以更低嗎？", "a": "0.4 以下，歪斜影片會被地磚縫多逼一聲。0.7 以上，召回率掉到 76.9%。0.5 兩邊都有餘裕，也寫在規劃書裡，比賽當天沒有改。", "tag": 0, "src": "林怡萱", "pg": [8]}, {"g": "題號和《全組講稿》相同", "q": "螺絲橫著放，真的數得到嗎？", "a": "電腦模擬數得到：把影片整支轉 90 度，還是剛好 6 聲。但單張只有約兩成抓得到，而且沒有用實物橫放測過；比賽時 6 顆在畫面裡都是直的。下一步是補拍橫躺的螺絲再訓練。", "tag": 5, "src": "林怡萱", "pg": [9, 13]}, {"g": "題號和《全組講稿》相同", "q": "20.2 張只比規格多一點，夠穩定嗎？", "a": "那一趟同時錄了 iPad 螢幕，會吃效能；沒錄螢幕那趟是 22.6 張。6 聲當下是 19.2 到 22.2 張，瞬間會低於 20，平均有達到。之後不錄螢幕，可以再多量幾次。", "tag": 5, "src": "鄭楷諺", "pg": [10, 11]}, {"g": "題號和《全組講稿》相同", "q": "規格要連續 10 分鐘不當機，測過嗎？", "a": "電腦瀏覽器用模擬鏡頭連續跑過 10 分鐘，沒有當機。iPad 接實際相機還沒有連續測 10 分鐘，比賽那趟大約跑了 80 秒。", "tag": 3, "src": "鄭楷諺", "pg": [10, 11]}, {"g": "題號和《全組講稿》相同", "q": "存圖上的「距起點」準嗎？", "a": "不夠準。它是用規則的車速每秒 10 公分乘上秒數，沒有實際量車速。從比賽錄影看，大約每 7 秒經過一個物體；若間隔是 30 公分，車速大約只有每秒 4 公分，距離會多算。這不影響逼聲，量過車速就能校正。", "tag": 2, "src": "鄭楷諺", "pg": [13]}, {"g": "題號和《全組講稿》相同", "q": "網頁怎麼能跑 AI？影片會不會上傳？", "a": "模型轉成 ONNX 格式，由瀏覽器直接在自己的裝置上計算。影片和鏡頭畫面都不會上傳。速度要看裝置的效能。", "tag": 0, "src": "林旻燕", "pg": [12]}, {"g": "題號和《全組講稿》相同", "q": "如果再做一次，會先改什麼？", "a": "先補拍橫躺的螺絲和斜的地磚縫，因為這兩個是目前最弱的地方。再實際量車速，讓存圖上的距離準確。", "tag": 0, "src": "林旻燕", "pg": [9, 13]}];
 const SPEAK = [{"name": "龔孟謙", "pages": [1, 2], "color": "#F08A4B"}, {"name": "周大凱", "pages": [3], "color": "#5B9BE6"}, {"name": "黃梓祐", "pages": [4], "color": "#B985DA"}, {"name": "余舒云", "pages": [5], "color": "#57B97C"}, {"name": "劉榮邦", "pages": [6, 7], "color": "#E8729B"}, {"name": "林怡萱", "pages": [8, 9], "color": "#3FB5C8"}, {"name": "鄭楷諺", "pages": [10, 11], "color": "#C9A227"}, {"name": "林旻燕", "pages": [12, 13, 14], "color": "#8E93F0"}];
 /* ================= 引擎 ================= */
@@ -1263,7 +1351,7 @@ function updateLabels(S) {
     const p = S.parts[L.sp.p]; if (!p) continue;
     const at = typeof L.sp.at === 'function' ? L.sp.at(S) : L.sp.at;
     tmpV.set(...at); p.root.localToWorld(tmpV); tmpV.project(camera);
-    const x = (tmpV.x + 1) / 2 * VW, y = (1 - tmpV.y) / 2 * VH, ok = tmpV.z < 1 && now > L.born;
+    const x = (tmpV.x + 1) / 2 * VW, y = (1 - tmpV.y) / 2 * VH, ok = tmpV.z < 1 && Math.abs(tmpV.x) < 1.02 && Math.abs(tmpV.y) < 1.02 && now > L.born;   // 東西還沒進畫面，標籤先不出現
     const bx = x + L.sp.dx, by = y + L.sp.dy, w = L.el.offsetWidth, h = L.el.offsetHeight;
     let lx = L.sp.dx < 0 ? bx - w : bx; lx = clamp(lx, 4, VW - w - 4); const ty = clamp(by - h / 2, V3T, VH - h - V3B);
     L.el.style.left = lx + 'px'; L.el.style.top = ty + 'px'; L.el.style.opacity = ok ? 1 : 0;
