@@ -879,6 +879,7 @@ function setSnd(on) { SNDON = on; try { if (on && navigator.audioSession) naviga
 function beepSound() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 1500; o.type = 'square'; g.gain.setValueAtTime(.07, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0008, AC.currentTime + .16); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .17); } catch (e) { } }
 const inView = (S, i) => { const o = S.items[i], d = o.x - S.run.x; return Math.abs(d) - hw(o)[0] < S.vw / 2 ? d : null; };
 function runStep(S, dt) {
+  const o2 = S.sopt || {};
   const r = S.run, V = S.speed || 13; if (r.fi > 0) r.fi -= dt;
   if (r.hold > 0) { r.hold -= dt; if (r.hold <= 0) { runReset(S, S.x0 ?? -26); S.run.fi = FADE; } return; }
   r.x += S.params.stop ? clamp(S.params.stop - r.x, 0, V * dt) : V * dt;   // stop：開到這裡就停住
@@ -892,7 +893,7 @@ function runStep(S, dt) {
       s.n++; const blank = S.params.rule === 'blank';
       if (s.n >= 3 && r.t - r.last >= .8 && !(blank && r.lock)) {
         s.beep = true; s.t = r.t; r.last = r.t; r.count++; r.lock = true; r.flash = .45; S.itemG[i].ringT = 0;
-        r.log = `#${r.count}　screw ${o.conf}%`; if (SNDON && !FAST) beepSound();
+        r.log = `#${r.count}　screw ${o.conf}%`; if (SNDON && !FAST && !o2.mute) beepSound();
       }
     });
     r.empty = any ? 0 : r.empty + F; if (r.empty >= .5) r.lock = false;
@@ -963,7 +964,7 @@ SCENES.runway = (o = {}) => ({
     S.items = o.solo ? soloItem() : o.pair ? pairItems() : runItems(); S.vw = o.vw || 32; S.speed = o.speed; S.x0 = o.x0; S.tail = o.tail; S.base0 = o.base0; S.margin = o.margin; S.lowbox = o.lowbox; S.fdt = o.fdt; S.yaw = o.yaw ?? -1.08; S.fixV = S.fixA = S.fixB = 0; S.fovV = S.fovA = S.fovB = 36; S.tk = 1; S.holdT = o.hold ?? 2.6;
     buildFloor(S); buildItems(S); buildCar(S); runReset(S, o.solo ? 120 : o.x0 ?? -26); S.tt = 9;
   },
-  enter(S) { S.ent = true; },
+  enter(S) { S.ent = true; S.params.seek = ''; },          // 每次翻到這頁都從指定的位置重新開始
   onParam(S, k, v) { if (k === 'fix') S.fixB = v; if (k === 'fov') S.fovB = v; if (k === 'seek' && v !== '') runReset(S, parseFloat(v)); if (k === 'rule') runReset(S, S.x0 ?? -26); },
   update(S, dt) {
     const pr = S.params, P = S.parts;
@@ -1093,7 +1094,7 @@ const DECK = {
   content: `<div class="cv"><div class="cv-k">工業影像檢測與分析｜期末專題報告</div>
   <h1>巡檢螺絲車</h1><div class="s">YOLO 即時找螺絲，看到一顆逼一聲</div>
   <div class="cvm"><b>四智四丙　第 2 組</b><p>組長 龔孟謙　副組長 林旻燕</p><p>周大凱　劉榮邦　余舒云</p><p>黃梓祐　林怡萱　鄭楷諺</p></div></div>`,
-  sopt: { x0: -8, hold: 6, pad: 1, yaw: 1.8 },
+  sopt: { x0: -8, hold: 6, pad: 1, yaw: 1.8, mute: 1 },
   steps: [{ set: { ...HERO, seek: '-8' }, ...CAM.hero }] },
 
 /* ---------- 2 任務 ---------- */
@@ -1211,8 +1212,8 @@ const DECK = {
 { kind: 'cover', scene: 'runway', st: 7, noSay: true, noTag: true, endt: '組員與分工',
   content: `<div class="cv end"><div class="cv-k">四智四丙　第 2 組</div><h1>謝謝聆聽</h1><div class="mem">${MEM.map(([n, r]) => `<div><b>${n}</b><span>${r}</span></div>`).join('')}</div>
    <div class="endrow"><div class="qr">${QR_SITE}</div><div class="qrcap"><b>掃我開網站試玩</b><br>kungmengchien.uk/screw-inspection-car</div></div></div>`,
-  sopt: { pad: 1, yaw: 1.8 },
-  steps: [{ set: { ...HERO, seek: '328', go: 0 }, ...CAM.hero }] },
+  sopt: { x0: -8, hold: 6, pad: 1, yaw: 1.8, mute: 1 },
+  steps: [{ set: { ...HERO, seek: '-8' }, ...CAM.hero }] },
 ] };
 /* 第 9 頁面板的數字跟著角度走 */
 { const S = DECK.slides[8]; S.sopt.tick = s => { const a = $('rt'), b = $('ra'), r = rate(s); if (a) { a.textContent = r[2] + '%'; a.classList.toggle('low', r[1] < 90); } if (b) b.textContent = `螺絲和水平夾 ${r[0]}`; }; }
