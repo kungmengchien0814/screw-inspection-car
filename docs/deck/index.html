@@ -432,6 +432,8 @@ html,body{height:100%;background:#1A1C1E;overflow:hidden;font-family:"Noto Sans 
 #stage.L-cover #gl{-webkit-mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(ellipse 49% 49% at 50% 50%,#000 58%,rgba(0,0,0,0) 100%)}
 .camrow.pad canvas{width:244px;height:137px;border:7px solid #2b2e31;border-radius:11px;box-sizing:content-box;box-shadow:0 0 0 1px #0f1112}
 #stage.L-cover #model{overflow:visible;border-radius:0}
+.tag{font-size:22px;padding:5px 12px}
+.tag small{font-size:18px}
 </style>
 <script type="importmap">
 {"imports": {"three": "./vendor/three.module.min.js?v=4741164ade", "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.min.js?v=e553229795"}}
@@ -685,7 +687,7 @@ function addObj(p, obj, mat, color, op = 1) {
   p.mats.push(rec); return obj;
 }
 
-const IMG = {"car": "img/car.webp?v=2e1a61e50b", "grout": "img/grout.webp?v=fc43735805", "grout_c": "img/grout_c.webp?v=75bb47139d", "labels": "img/labels.webp?v=baf732efd1", "poster": "img/poster.webp?v=8d2bad1b6c", "sheet": "img/sheet.webp?v=74b56d73e6", "std_1": "img/std_1.webp?v=00fa0035cd", "std_2": "img/std_2.webp?v=2e5daf11e2", "std_3": "img/std_3.webp?v=755f8574ac", "std_4": "img/std_4.webp?v=a75708334e", "std_5": "img/std_5.webp?v=fe78338539", "std_6": "img/std_6.webp?v=5028e06168", "tilt_1": "img/tilt_1.webp?v=5aa22a3c59", "tilt_2": "img/tilt_2.webp?v=90ba755647", "tilt_3": "img/tilt_3.webp?v=89a6a5e930", "tilt_4": "img/tilt_4.webp?v=2124cb8009", "tilt_5": "img/tilt_5.webp?v=4552668608", "tilt_6": "img/tilt_6.webp?v=07e59b4590", "two": "img/two.webp?v=4d5b095a56"};
+const IMG = {"car": "img/car.webp?v=2e1a61e50b", "grout": "img/grout.webp?v=fc43735805", "grout_c": "img/grout_c.webp?v=75bb47139d", "labels": "img/labels.webp?v=baf732efd1", "poster": "img/poster.webp?v=9b5a3b60f4", "sheet": "img/sheet.webp?v=74b56d73e6", "std_1": "img/std_1.webp?v=00fa0035cd", "std_2": "img/std_2.webp?v=2e5daf11e2", "std_3": "img/std_3.webp?v=755f8574ac", "std_4": "img/std_4.webp?v=a75708334e", "std_5": "img/std_5.webp?v=fe78338539", "std_6": "img/std_6.webp?v=5028e06168", "tilt_1": "img/tilt_1.webp?v=5aa22a3c59", "tilt_2": "img/tilt_2.webp?v=90ba755647", "tilt_3": "img/tilt_3.webp?v=89a6a5e930", "tilt_4": "img/tilt_4.webp?v=2124cb8009", "tilt_5": "img/tilt_5.webp?v=4552668608", "tilt_6": "img/tilt_6.webp?v=07e59b4590", "two": "img/two.webp?v=4d5b095a56"};
 /* =====================================================================
    3D 場景：1 單位 = 2 cm；車沿 x 方向走。平常車在原點、地面往後捲，鏡頭跟著車；
    fix = 1 時改成鏡頭定在平板旁，車自己開走。平板固定在起點旁邊，用一條長 USB 線接到車上的相機。
@@ -1111,7 +1113,7 @@ const DECK = {
 
 /* ---------- 2 任務 ---------- */
 { st: 1, sg: 'A', kick: '任務', title: '只對螺絲逼聲，全程剛好 6 聲', scene: 'runway', sopt: { controls: [SND] },
-  content: pt(0, '跑道上：6 顆螺絲、4 支粉筆', '間隔約 30 cm，車子直線開過去', '0') + pt(1, '相機架在車側，往下拍', 'Brio 105，離地約 30 cm；車速約每秒 10 cm', '1')
+  content: pt(0, '跑道上：6 顆螺絲、4 支粉筆', '間隔約 30 cm，車子直線開過去', '0') + pt(1, '相機架在車側，往下拍', 'Brio 105，離地約 30 cm；規則車速約每秒 10 cm', '1')
     + pt(2, '看到螺絲逼一聲，粉筆不能逼', '同一顆只能逼一次', '2') + pt(3, '每一聲存一張圖', '圖上有框和時間；框和螺絲重疊 IoU ≥ 0.5 才算對', '3')
     + `<div class="score" data-s="4"><div><b>60 分</b><span>6 聲裡 5 聲是螺絲</span></div><div><b>+30</b><span>6 聲全對</span></div><div><b>+10</b><span>自動不重複＋自動存圖</span></div></div>`,
   param: CAMV(),
@@ -1208,7 +1210,7 @@ const DECK = {
 
 /* ---------- 12 網頁版 ---------- */
 { st: 7, sg: 'K', kick: '網頁版', title: '打開網址就能用',
-  content: `<div class="row grow" style="gap:40px"><div class="col" style="flex:0 0 900px;gap:12px"><div class="ph" style="height:594px">${im('poster', '正式比賽時 iPad 的畫面')}<em class="cp" style="left:24.5%;top:49%">黃框：螺絲</em><em class="cp r" style="right:32%;top:31%">逼聲次數</em><em class="cp" style="left:25%;top:87%">每一聲的存圖</em></div></div>
+  content: `<div class="row grow" style="gap:40px"><div class="col" style="flex:0 0 900px;gap:12px"><div class="ph" style="height:594px">${im('poster', '正式比賽時 iPad 的畫面')}<em class="cp" style="left:22.6%;top:51%">黃框：螺絲</em><em class="cp r" style="right:30.7%;top:30.8%">逼聲次數</em><em class="cp" style="left:23.2%;top:89.4%">每一聲的存圖</em></div></div>
    <div class="col" style="gap:14px"><div class="fn"><div data-s="1" data-on="1"><i>1</i>播放實拍影片，看逼聲</div><div data-s="2" data-on="2"><i>2</i>開鏡頭，即時偵測</div><div data-s="3" data-on="3"><i>3</i>點開存圖，看時間和信心</div><div data-s="4" data-on="4"><i>4</i>結束後，下載總表圖</div></div>
    <div class="qrb" data-s="5"><div class="qr">${QR_SITE}</div><p><b>手機掃描，一起玩</b>影片和鏡頭畫面不會上傳</p></div></div></div>`,
   steps: [{}, {}, {}, {}, {}, {}] },
@@ -1218,7 +1220,7 @@ const DECK = {
   content: `<div class="cc"><div data-s="0" data-on="0"><b>0 次</b><p>驗收時粉筆被當成螺絲<small>老師的 screw.pt 是 20 次</small></p></div><div data-s="1" data-on="1"><b>6／6</b><p>正式比賽 6 聲全是螺絲<small>兩支影片也都剛好 6 聲</small></p></div><div data-s="2" data-on="2"><b>20～22</b><p>iPad 每秒處理張數<small>規格是每秒 20 張以上</small></p></div></div>
    <div class="nx2" data-s="3"><h4>還可以改進</h4><p><i>1</i>實際量車速，讓存圖上的距離更準</p><p><i>2</i>補拍橫躺的螺絲和斜的地磚縫，再訓練</p></div>`,
   param: CAMV(),
-  steps: [{ set: { seek: '40', stop: 62 }, ...CAM.item }, { set: { seek: '222', stop: 288, fov: 28, far: 1 }, ...CAM.back }, { set: { ...PADSHOT, seek: '282', go: 0 }, ...CAM.pad, lab: ['tab'] }, { set: { ...PADSHOT, seek: '282.0', go: 0 }, ...CAM.pad }] },
+  steps: [{ set: { seek: '40', stop: 62, stage: 3 }, ...CAM.item }, { set: { seek: '222', stop: 288, fov: 28, far: 1 }, ...CAM.back }, { set: { ...PADSHOT, seek: '282', go: 0 }, ...CAM.pad, lab: ['tab'] }, { set: { ...PADSHOT, seek: '282.0', go: 0 }, ...CAM.pad }] },
 
 /* ---------- 14 組員 ---------- */
 { kind: 'cover', scene: 'runway', st: 7, noSay: true, noTag: true, endt: '組員與分工',
@@ -1823,7 +1825,7 @@ requestAnimationFrame(loop);
 window.__deck = { goSlide, next, prev, get cur() { return cur; }, get i() { return curI; }, openQA, closeQA, openPresenter, get pw() { return PW; }, pvQa, toggleQA, get pvQaOpen() { return pvQaOpen(); }, setSrc, setQuality,
   get quality() { return { low: QL.low, shadows: renderer.shadowMap.enabled, pr: PR, lvl: PG.lvl, ema: PG.ema }; }, tick(n = 60, dt = .05) { FAST = true; for (let i = 0; i < n; i++) frame(dt); FAST = false; LB.forEach(l => l.born = 0); frame(.07); } };
 </script>
-<script>addEventListener("load",function(){setTimeout(function(){["img/car.webp?v=2e1a61e50b", "img/grout.webp?v=fc43735805", "img/grout_c.webp?v=75bb47139d", "img/labels.webp?v=baf732efd1", "img/poster.webp?v=8d2bad1b6c", "img/sheet.webp?v=74b56d73e6", "img/std_1.webp?v=00fa0035cd", "img/std_2.webp?v=2e5daf11e2", "img/std_3.webp?v=755f8574ac", "img/std_4.webp?v=a75708334e", "img/std_5.webp?v=fe78338539", "img/std_6.webp?v=5028e06168", "img/tilt_1.webp?v=5aa22a3c59", "img/tilt_2.webp?v=90ba755647", "img/tilt_3.webp?v=89a6a5e930", "img/tilt_4.webp?v=2124cb8009", "img/tilt_5.webp?v=4552668608", "img/tilt_6.webp?v=07e59b4590", "img/two.webp?v=4d5b095a56"].forEach(function(u){var i=new Image();i.src=u;});},800);});</script>
+<script>addEventListener("load",function(){setTimeout(function(){["img/car.webp?v=2e1a61e50b", "img/grout.webp?v=fc43735805", "img/grout_c.webp?v=75bb47139d", "img/labels.webp?v=baf732efd1", "img/poster.webp?v=9b5a3b60f4", "img/sheet.webp?v=74b56d73e6", "img/std_1.webp?v=00fa0035cd", "img/std_2.webp?v=2e5daf11e2", "img/std_3.webp?v=755f8574ac", "img/std_4.webp?v=a75708334e", "img/std_5.webp?v=fe78338539", "img/std_6.webp?v=5028e06168", "img/tilt_1.webp?v=5aa22a3c59", "img/tilt_2.webp?v=90ba755647", "img/tilt_3.webp?v=89a6a5e930", "img/tilt_4.webp?v=2124cb8009", "img/tilt_5.webp?v=4552668608", "img/tilt_6.webp?v=07e59b4590", "img/two.webp?v=4d5b095a56"].forEach(function(u){var i=new Image();i.src=u;});},800);});</script>
 <script>
 /* 離線使用：只在正式網站註冊 sw.js；下載下來直接開的檔案不會執行。提示只給平板、手機看，投影時不會跳出來 */
 (function () {
