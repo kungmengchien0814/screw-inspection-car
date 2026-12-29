@@ -224,6 +224,12 @@ dialog::backdrop{background:rgba(20,22,24,.86)}
 /* hero below 1024px: panel goes under the video (kept after the base rules so it wins) */
 @media (max-width:1024px){.stage{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;align-items:start}.panel .foot{margin-top:0}select#camSel{grid-column:1/-1}}
 @media (max-width:620px){.panel{grid-template-columns:1fr}}
+/* 手機、平板直立時按鈕在影片下面很遠，所以影片框裡也放播放鈕 */
+.screen{scroll-margin-top:8px}
+.screen .msg i{font-style:normal}
+.screen .msg .pick{display:none}
+@media (max-width:1024px){.screen .msg .pick{display:flex;justify-content:center;gap:10px;margin-top:10px}.screen .msg .pick button{min-width:6.5em;min-height:44px;padding:10px 12px}}
+@media (max-width:620px){.screen .msg .why,.screen .msg .save small,.screen .msg:not([hidden])~.fs-btn{display:none}}
 
 footer{margin-top:64px;background:var(--asphalt);color:#BFC2C0;padding:28px 0 36px;font-size:14px}
 footer p{margin:4px 0;max-width:60em}
@@ -250,7 +256,7 @@ footer p{margin:4px 0;max-width:60em}
         <div class="screen" id="screen">
           <video id="video" src="demo.mp4" muted playsinline preload="metadata"></video>
           <canvas id="overlay"></canvas>
-          <div class="msg" id="msg"><span><b>選一支實拍影片播放</b>網頁會在你的瀏覽器裡直接跑模型，一邊播一邊框螺絲、計數。</span></div>
+          <div class="msg" id="msg"><span><b id="msgHead">正在載入模型…</b><i class="why">網頁會在你的瀏覽器裡直接跑模型，一邊播一邊框螺絲、計數。</i><i class="pick"><button type="button" data-play="btnVideo" disabled>標準版</button><button type="button" data-play="btnTilt" disabled>歪斜版</button></i></span></div>
           <button type="button" class="fs-btn" id="btnFS" hidden aria-label="全螢幕"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg><span>全螢幕</span></button>
         </div>
         <div class="strip" id="strip" aria-label="每一聲存下的畫面"></div>
@@ -448,6 +454,12 @@ footer p{margin:4px 0;max-width:60em}
   const pre = document.createElement("canvas"); pre.width = pre.height = SIZE;
   const pctx = pre.getContext("2d", { willReadFrequently: true });
   const plays = [...document.querySelectorAll("button.play")];
+  const picks = [...document.querySelectorAll("[data-play]")];
+  picks.forEach(b => b.onclick = () => $(b.dataset.play).click());
+  function showScreen() {                               // 手機上按鈕離影片很遠：按了播放或開鏡頭，就把影片捲回畫面裡
+    const r = $("screen").getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) $("screen").scrollIntoView({ block: "start" });
+  }
   let current = null;
   let session = null, mode = null, running = false, paused = false, loop = 0, busy = false, counter = null, t0 = 0, fps = 0, lastT = 0, audio = null, stream = null;
   let warm = 0, avgN = 0, avgMs = 0, runId = 0, runUrls = [], wake = null, camId = "";
@@ -467,10 +479,10 @@ footer p{margin:4px 0;max-width:60em}
       ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
       ort.env.wasm.numThreads = 1;
       session = await ort.InferenceSession.create("model.onnx", { executionProviders: ["wasm"] });
-      $("status").textContent = "模型已載入。";
+      $("status").textContent = "模型已載入。"; $("msgHead").textContent = "選一支實拍影片播放"; picks.forEach(b => b.disabled = false);
       plays.forEach(b => b.disabled = false); $("btnCam").disabled = false;
     } catch (e) {
-      $("status").textContent = "模型載入失敗：請用 GitHub Pages 的網址開啟（直接雙擊檔案打不開）。";
+      $("status").textContent = "模型載入失敗：請用 GitHub Pages 的網址開啟（直接雙擊檔案打不開）。"; $("msgHead").textContent = "模型載入失敗，請重新整理";
     }
   })();
 
@@ -690,8 +702,9 @@ footer p{margin:4px 0;max-width:60em}
     const n = counter ? counter.count : 0, ok = n === TARGET, a = avgFps();
     const box = document.createElement("span"), b = document.createElement("b");
     b.textContent = `${title}：逼了 ${n} 聲`;
+    const why = document.createElement("i"); why.className = "why"; why.textContent = n ? "下方是每一聲存下的畫面，點開看當下資訊。" : "";
     box.append(b, (ok ? "剛好 6 聲。" : `比賽要剛好 ${TARGET} 聲。`) + (a ? `平均每秒處理 ${a.toFixed(1)} 張。` : "")
-      + (n ? "下方是每一聲存下的畫面，點開看當下資訊。" : ""));
+      , why);
     $("msg").replaceChildren(box); $("msg").hidden = false;
     $("status").textContent = `${title}：逼了 ${n} 聲${ok ? "，剛好 6 聲" : `（比賽要剛好 ${TARGET} 聲）`}${a ? `，平均每秒處理 ${a.toFixed(1)} 張` : ""}。`;
     if (n) addSaveLinks(box, title);
@@ -715,7 +728,7 @@ footer p{margin:4px 0;max-width:60em}
   plays.forEach(btn => btn.onclick = async () => {
     if (!okToReset()) return;
     unlockAudio(); keepAwake(true);
-    running = false; stopCam(); reset(); mode = "video"; $("msg").hidden = true;
+    running = false; stopCam(); reset(); mode = "video"; $("msg").hidden = true; showScreen();
     plays.forEach(b => b.textContent = `播放${b.dataset.name}`);
     current = btn; video.srcObject = null;
     if (!video.src.endsWith("/" + btn.dataset.src)) video.src = btn.dataset.src;
@@ -745,7 +758,7 @@ footer p{margin:4px 0;max-width:60em}
       sel.hidden = cams.length < 2;
     } catch (e) {}
   }
-  $("btnCam").onclick = () => { if (!okToReset()) return; unlockAudio(); keepAwake(true); startCam(); };
+  $("btnCam").onclick = () => { if (!okToReset()) return; unlockAudio(); keepAwake(true); showScreen(); startCam(); };
   $("camSel").onchange = e => {
     if (!okToReset()) { if (camId) e.target.value = camId; return; }
     unlockAudio(); keepAwake(true); startCam(e.target.value);
